@@ -31,6 +31,13 @@
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
     }
 
+    :root {
+      --cash-color: var(--cash);
+      --emi-color: var(--emi);
+      --save-color: var(--save);
+      --fee-color: var(--fee);
+    }
+
     body.dark-mode {
       --bg: #0b1120;
       --surface: #131c31;
@@ -41,17 +48,21 @@
       --accent: #2dd4bf;
       --accent-hover: #14b8a6;
       --cash: #60a5fa;
-      --cash-soft: rgba(37, 99, 235, 0.14);
-      --cash-ring: rgba(96, 165, 250, 0.35);
+      --cash-color: #60a5fa;
+      --cash-soft: rgba(37, 99, 235, 0.18);
+      --cash-ring: rgba(96, 165, 250, 0.4);
       --emi: #fbbf24;
-      --emi-soft: rgba(217, 119, 6, 0.14);
-      --emi-ring: rgba(251, 191, 36, 0.35);
+      --emi-color: #fbbf24;
+      --emi-soft: rgba(217, 119, 6, 0.18);
+      --emi-ring: rgba(251, 191, 36, 0.4);
       --save: #34d399;
-      --save-soft: rgba(5, 150, 105, 0.14);
-      --save-ring: rgba(52, 211, 153, 0.35);
+      --save-color: #34d399;
+      --save-soft: rgba(5, 150, 105, 0.18);
+      --save-ring: rgba(52, 211, 153, 0.4);
       --fee: #f87171;
-      --fee-soft: rgba(220, 38, 38, 0.14);
-      --fee-ring: rgba(248, 113, 113, 0.35);
+      --fee-color: #f87171;
+      --fee-soft: rgba(220, 38, 38, 0.18);
+      --fee-ring: rgba(248, 113, 113, 0.4);
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
 
@@ -68,22 +79,46 @@
     .container { max-width: 1040px; margin: 0 auto; }
 
     .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .topbar-spacer { visibility: hidden; }
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+      border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex: 0 0 auto;
     }
     .brand h1 {
-      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-size: clamp(1.15rem, 2.2vw, 1.5rem);
       font-weight: 800;
       letter-spacing: -0.025em;
+      line-height: 1.15;
+      white-space: nowrap;
     }
-    .brand p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-top: 2px;
+    .brand p { display: none; }
+    .topbar-actions { justify-self: end; }
+    @media (max-width: 480px) {
+      .topbar { grid-template-columns: auto 1fr auto; }
+      .topbar-spacer { display: none; }
+      .brand h1 { font-size: 1.08rem; }
     }
 
     .card {
@@ -154,7 +189,7 @@
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-secondary {
       background: var(--surface-2);
-      color: var(--text);
+      color: var(--text) !important;
       border: 1px solid var(--border);
     }
     .btn-secondary:hover { border-color: var(--muted); background: var(--surface); }
@@ -540,11 +575,18 @@
 <body>
   <div class="container">
     <div class="topbar">
+      <div class="topbar-spacer" aria-hidden="true">·</div>
       <div class="brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </span>
         <h1>Cash Now vs EMI</h1>
-        <p>Side-by-side bill comparator with real GST, fees, and actual payable EMI</p>
       </div>
-      <button class="btn btn-secondary btn-sm" id="themeBtn" type="button">Dark Mode</button>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" id="themeBtn" type="button">Dark Mode</button>
+      </div>
     </div>
 
     <!-- Amazon Fetch + Smart Paste -->
