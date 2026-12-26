@@ -335,6 +335,54 @@
       .emi-settings-grid { grid-template-columns: 1fr 1fr; }
     }
 
+
+    .compare-bar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .bar-row { margin-bottom: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      height: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill-cash {
+      height: 100%;
+      background: var(--cash-color);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-fill-emi {
+      height: 100%;
+      background: var(--emi-color);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .conclusion-box {
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+    .conclusion-box ul { margin-top: 8px; padding-left: 18px; }
+    .conclusion-box li { margin-bottom: 4px; }
+
     .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
     th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); }
@@ -546,6 +594,29 @@
           <tbody id="scheduleBody"></tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+    <!-- Visual Comparison & Conclusion -->
+    <div class="compare-bar-card">
+      <div class="card-title">
+        <span>Visual Bill Comparison &amp; Conclusion</span>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span style="color:var(--cash-color);">Cash Now Bill</span>
+          <span id="barCashVal">₹0</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill-cash" id="barCashFill" style="width:0%;"></div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span style="color:var(--emi-color);">EMI Option Bill</span>
+          <span id="barEmiVal">₹0</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill-emi" id="barEmiFill" style="width:0%;"></div></div>
+      </div>
+      <div class="conclusion-box" id="conclusionBox" style="margin-top:14px;"></div>
     </div>
   </div>
 
@@ -794,11 +865,12 @@
       let totalGstInt = 0;
       const schedule = [];
 
+      const upfrontFees = procFee + procGst + otherFee;
       for (let m = 1; m <= tenure; m++) {
         const interest = r > 0 ? bal * r : 0;
         const prinPart = Math.max(0, monthlyEmiBase - interest);
         const gstInt = interest * (gstRate / 100);
-        const payThisMonth = monthlyEmiBase + gstInt + (m === 1 ? procFee + procGst + otherFee : 0);
+        const payThisMonth = monthlyEmiBase + gstInt + (m === 1 ? upfrontFees : 0);
         bal = Math.max(0, bal - prinPart);
         totalInterest += interest;
         totalGstInt += gstInt;
@@ -806,7 +878,10 @@
       }
       lastSchedule = schedule;
 
-      const emiTotal = afterEmiDisc + totalGstInt + procFee + procGst + otherFee;
+      const emiTotal = afterEmiDisc + totalGstInt + upfrontFees;
+      const month1Payable = schedule.length ? schedule[0].payThisMonth : monthlyEmiBase;
+      const laterPayable = schedule.length > 1 ? schedule[1].payThisMonth : month1Payable;
+      const avgMonthlyPayable = tenure > 0 ? emiTotal / tenure : 0;
 
       $("emiBillBody").innerHTML = `
         <div class="bill-line base"><span class="label">Product Base Price</span><span class="amt">${fmt2(base)}</span></div>
@@ -820,7 +895,11 @@
         ${otherFee > 0 ? `<div class="bill-line fee"><span class="label">Other Charges</span><span class="amt">+ ${fmt2(otherFee)}</span></div>` : ""}
         <div class="bill-divider"></div>
         <div class="bill-total"><span>Total EMI Bill</span><span>${fmt(emiTotal)}</span></div>
-        <div class="bill-note">Base EMI: <strong>${fmt(monthlyEmiBase)}/mo × ${tenure} months</strong> + GST &amp; fees shown above.</div>
+        <div class="bill-note">
+          Base EMI: <strong>${fmt(monthlyEmiBase)}/mo</strong> ·
+          Actual Payable EMI: <strong>${fmt(month1Payable)}</strong> (Month 1 incl. fees)${tenure > 1 ? `, then <strong>${fmt(laterPayable)}/mo</strong>` : ""} ·
+          Avg: <strong>${fmt(avgMonthlyPayable)}/mo</strong>
+        </div>
       `;
 
       // Verdict
@@ -851,6 +930,27 @@
           <td style="font-weight:700;">${fmt2(row.payThisMonth)}</td>
         </tr>
       `).join("");
+
+      const maxBill = Math.max(cashTotal, emiTotal, 1);
+      $("barCashVal").textContent = fmt(cashTotal);
+      $("barEmiVal").textContent = fmt(emiTotal);
+      $("barCashFill").style.width = `${(cashTotal / maxBill) * 100}%`;
+      $("barEmiFill").style.width = `${(emiTotal / maxBill) * 100}%`;
+
+      const extraFeesAndGst = totalGstInt + upfrontFees;
+      const winnerLine = diff > 0.5
+        ? `<strong>Conclusion:</strong> Choose <strong>EMI Option</strong> to save <strong>${fmt(diff)}</strong> over Cash Now.`
+        : (diff < -0.5
+            ? `<strong>Conclusion:</strong> Choose <strong>Cash Now</strong> to save <strong>${fmt(Math.abs(diff))}</strong> over the EMI bill.`
+            : `<strong>Conclusion:</strong> Both options cost <strong>${fmt(cashTotal)}</strong>; pick based on cash-flow preference.`);
+
+      $("conclusionBox").innerHTML = `
+        <div>${winnerLine}</div>
+        <ul>
+          <li>Cash Now total: <strong>${fmt(cashTotal)}</strong> (Non-EMI discount: ${fmt(cashDisc)}).</li>
+          <li>EMI total: <strong>${fmt(emiTotal)}</strong> (Actual payable EMI: <strong>${fmt(month1Payable)}</strong> in Month 1${tenure > 1 ? `, <strong>${fmt(laterPayable)}/mo</strong> thereafter` : ""}; GST + fees = <strong>${fmt(extraFeesAndGst)}</strong>).</li>
+        </ul>
+      `;
     }
 
     async function fetchOffers() {
