@@ -240,6 +240,28 @@
     }
     .offers-panel.show { display: block; }
 
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .filter-tab {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
     .offer-meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -261,23 +283,74 @@
       color: var(--green);
       border-color: rgba(16,185,129,0.35);
     }
+    .badge.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(59,130,246,0.35);
+    }
 
-    .offer-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+    /* Uniform offer grid */
+    .offer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
       margin-top: 10px;
     }
-    .pill {
+    @media (max-width: 640px) {
+      .offer-grid { grid-template-columns: 1fr; }
+    }
+    .offer-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
       background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 0.78rem;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 68px;
       cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
-    .pill:hover, .pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .offer-tile:hover, .offer-tile.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .offer-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .offer-tile-tag {
+      font-size: 0.68rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .offer-tile-main {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .offer-tile-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     details {
       margin-top: 12px;
@@ -390,7 +463,13 @@
       <div id="fetchedTitle" style="font-size:0.84rem;font-weight:600;color:var(--heading);margin-top:8px;"></div>
 
       <div id="offersPanel" class="offers-panel">
-        <label for="offersMenu">Available Cards &amp; Offers Menu</label>
+        <div class="filter-tabs" id="offerFilterTabs">
+          <button type="button" class="filter-tab active" data-filter="all">All</button>
+          <button type="button" class="filter-tab" data-filter="card">Card Offers</button>
+          <button type="button" class="filter-tab" data-filter="non_card">Non-Card / Exchange</button>
+        </div>
+
+        <label for="offersMenu">Available Offers Menu</label>
         <select id="offersMenu">
           <option value="">No offers loaded yet</option>
         </select>
@@ -399,13 +478,13 @@
           <button class="btn btn-secondary btn-sm" id="clearOfferBtn" type="button">Clear</button>
         </div>
         <div id="offerMetaRow" class="offer-meta-row"></div>
-        <div id="offerPills" class="offer-pills"></div>
+        <div id="offerGrid" class="offer-grid"></div>
       </div>
 
       <details id="smartPasteDetails">
         <summary>Smart Paste Offer Text (Fallback if Amazon masks bank offers or shows CAPTCHA)</summary>
         <div style="margin-top:10px;">
-          <textarea id="rawOfferText" rows="4" placeholder="Paste price, bank card &amp; EMI lines from Amazon here (one offer per line)..."></textarea>
+          <textarea id="rawOfferText" rows="4" placeholder="Paste price, bank card, exchange &amp; EMI lines (one offer per line)..."></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <button class="btn btn-sm" id="parsePasteBtn" type="button">Parse Offer Text</button>
             <button class="btn btn-secondary btn-sm" id="sampleIphoneBtn" type="button">Sample: iPhone 16 ₹71,999</button>
@@ -436,7 +515,7 @@
           <input type="number" id="basePrice" value="50000" min="0" step="1" />
         </div>
         <div>
-          <label for="cashDiscount">Cash Now Discount (Non-EMI)</label>
+          <label for="cashDiscount">Cash / Exchange Discount (Non-EMI)</label>
           <div class="input-row">
             <input type="number" id="cashDiscount" value="0" min="0" step="0.01" />
             <select id="cashDiscountType">
@@ -601,9 +680,9 @@
 
   <script>
     const WORKER_URL = "https://amazon-emi-proxy.trelon.workers.dev";
-    const STORAGE_KEY = "nc_emi_comparator_v4";
-    const SCENARIOS_KEY = "nc_emi_scenarios_v4";
-    const THEME_KEY = "nc_emi_theme_v4";
+    const STORAGE_KEY = "nc_emi_comparator_v5";
+    const SCENARIOS_KEY = "nc_emi_scenarios_v5";
+    const THEME_KEY = "nc_emi_theme_v5";
 
     const PRESETS = {
       hdfc:   { procFee: 299, procFeeType: "flat", annualRate: 16,    gstInterest: 18, gstProc: 18 },
@@ -622,12 +701,17 @@
       { key: "amex", label: "Amex", re: /\bamex|american express\b/i },
     ];
 
+    const NOISE_RE = /\b(free delivery|get it by|order within|see plans|see all emi|add to cart|buy now|exchan\b)\b|\$\{[^}]+\}/i;
+
     const $ = id => document.getElementById(id);
     const fmt = n => "₹" + Math.round(n).toLocaleString("en-IN");
     const fmt2 = n => "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     let lastSchedule = [];
     let loadedOffers = [];
+    let activeFilter = "all";
+    let activeOfferGlobalIdx = -1;
+    let isPartialFetch = false;
 
     function applyTheme(mode) {
       const isLight = mode === "light";
@@ -768,7 +852,7 @@
       }
 
       $("cashTotalOut").textContent = fmt(cashNet);
-      $("cashSubOut").textContent = cashDiscAmt > 0 ? `Includes ${fmt(cashDiscAmt)} cash discount` : "No cash discount applied";
+      $("cashSubOut").textContent = cashDiscAmt > 0 ? `Includes ${fmt(cashDiscAmt)} cash/exchange discount` : "No cash discount applied";
 
       $("emiTotalOut").textContent = fmt(totalEmiEffective);
       $("emiSubOut").textContent = `Base EMI: ${fmt(monthlyEmiBase)}/mo × ${n} mos`;
@@ -843,28 +927,36 @@
 
     function normalizeOffer(item) {
       if (typeof item === "string") {
-        const bankMatch = BANK_MATCHERS.find(b => b.re.test(item));
-        const flatM = item.match(/(?:₹|INR|Rs\.?)\s*([\d,]{2,7})/i);
-        const pctM = item.match(/(\d{1,2}(?:\.\d)?)\s*%/i);
-        const tenM = item.match(/\b(3|6|9|12|18|24)\s*(?:m|mo|months?)\b/i);
+        const clean = item.replace(/\s+/g, " ").trim();
+        if (!clean || NOISE_RE.test(clean)) return null;
+        const isExchange = /\bexchange\b|\bold phone\b|\btrade-in\b/i.test(clean);
+        const isAmazonPay = /\bamazon pay\b/i.test(clean) && !/\bcredit card\b|\bbank\b/i.test(clean);
+        const bankMatch = BANK_MATCHERS.find(b => b.re.test(clean));
+        const isCard = !isExchange && (bankMatch || /\b(credit|debit)\s*card\b|\bno.?cost\s*emi\b/i.test(clean));
+        const flatM = clean.match(/(?:₹|INR|Rs\.?)\s*([\d,]{2,7})(?!\s*(?:\/mo|x\s*\d+m))/i);
+        const pctM = clean.match(/(\d{1,2}(?:\.\d)?)\s*%/i);
+        const tenM = clean.match(/\b(3|6|9|12|18|24)\s*(?:m|mo|months?)\b/i);
         const amount = flatM ? parseFloat(flatM[1].replace(/,/g, "")) : (pctM ? parseFloat(pctM[1]) : 0);
         const discountType = flatM ? "flat" : (pctM ? "pct" : "none");
         return {
-          bank: bankMatch ? bankMatch.label : "Card Offer",
+          group: isCard ? "card" : "non_card",
+          bank: isExchange ? "Exchange Offer" : (isAmazonPay ? "Amazon Pay" : (bankMatch ? bankMatch.label : "Card Offer")),
           presetKey: bankMatch ? bankMatch.key : "custom",
-          category: /no.?cost/i.test(item) ? "No-Cost EMI" : (/cashback/i.test(item) ? "Cashback" : "Instant Discount"),
-          title: item.trim(),
+          category: isExchange ? "Exchange" : (isAmazonPay ? "Amazon Pay" : (/no.?cost/i.test(clean) ? "No-Cost EMI" : (/cashback/i.test(clean) ? "Cashback" : "Instant Discount"))),
+          title: clean.replace(/\s*(?:see plans|see all offers|buy for ₹[\d,]+).*$/i, "").slice(0, 72).trim(),
           amount,
           discountType,
           tenure: tenM ? parseInt(tenM[1], 10) : null,
-          isNoCost: /no.?cost/i.test(item)
+          isNoCost: /no.?cost/i.test(clean)
         };
       }
+      const group = item.group || (item.category === "Exchange" || item.category === "Amazon Pay" ? "non_card" : "card");
       return {
-        bank: item.bank || "Card Offer",
+        group,
+        bank: item.bank || (group === "card" ? "Card Offer" : "Non-Card Offer"),
         presetKey: item.presetKey || "custom",
         category: item.category || (item.isNoCost ? "No-Cost EMI" : "Instant Discount"),
-        title: item.title || "Offer",
+        title: (item.title || "Offer").replace(/\s+/g, " ").trim().slice(0, 72),
         amount: Number(item.amount) || 0,
         discountType: item.discountType || (Number(item.amount) > 0 ? "flat" : "none"),
         tenure: item.tenure || null,
@@ -872,16 +964,20 @@
       };
     }
 
-    function formatOfferOption(o, idx) {
-      const amt = o.discountType === "flat" && o.amount > 0
-        ? `Save ${fmt(o.amount)}`
-        : (o.discountType === "pct" && o.amount > 0 ? `${o.amount}% off` : "Info");
-      const ten = o.tenure ? ` · ${o.tenure}m` : "";
-      return `#${idx + 1} ${o.bank} · ${o.category} · ${amt}${ten}`;
+    function formatBenefit(o) {
+      if (o.amount > 0) {
+        return o.discountType === "pct" ? `${o.amount}% off` : `Save ${fmt(o.amount)}`;
+      }
+      return o.category;
     }
 
-    function renderOffersMenu(offers, isPartial = false) {
-      loadedOffers = (offers || []).map(normalizeOffer);
+    function getFilteredOffers() {
+      return loadedOffers
+        .map((o, idx) => ({ o, idx }))
+        .filter(({ o }) => activeFilter === "all" || o.group === activeFilter);
+    }
+
+    function renderOffersView() {
       const panel = $("offersPanel");
       if (!loadedOffers.length) {
         panel.classList.remove("show");
@@ -889,34 +985,72 @@
       }
       panel.classList.add("show");
 
-      $("offersMenu").innerHTML = loadedOffers
-        .map((o, i) => `<option value="${i}">${formatOfferOption(o, i)} — ${o.title.slice(0, 60)}</option>`)
+      const filtered = getFilteredOffers();
+      const cardCount = loadedOffers.filter(o => o.group === "card").length;
+      const nonCardCount = loadedOffers.filter(o => o.group === "non_card").length;
+
+      $("offerFilterTabs").querySelectorAll(".filter-tab").forEach(btn => {
+        const f = btn.dataset.filter;
+        btn.classList.toggle("active", f === activeFilter);
+        if (f === "all") btn.textContent = `All (${loadedOffers.length})`;
+        if (f === "card") btn.textContent = `Card Offers (${cardCount})`;
+        if (f === "non_card") btn.textContent = `Non-Card / Exchange (${nonCardCount})`;
+      });
+
+      if (!filtered.length) {
+        $("offersMenu").innerHTML = `<option value="">No offers in this category</option>`;
+        $("offerGrid").innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">No offers in this filter.</div>`;
+        return;
+      }
+
+      const selectedStillVisible = filtered.some(x => x.idx === activeOfferGlobalIdx);
+      const currentIdx = selectedStillVisible ? activeOfferGlobalIdx : filtered[0].idx;
+
+      $("offersMenu").innerHTML = filtered
+        .map(({ o, idx }) => {
+          const ten = o.tenure ? ` · ${o.tenure}m` : "";
+          return `<option value="${idx}" ${idx === currentIdx ? "selected" : ""}>${o.bank} — ${formatBenefit(o)}${ten}</option>`;
+        })
         .join("");
 
-      $("offerPills").innerHTML = loadedOffers
-        .map((o, i) => `<button type="button" class="pill" data-idx="${i}">${o.bank}: ${o.amount > 0 ? (o.discountType === "pct" ? o.amount + "% off" : fmt(o.amount)) : o.category}</button>`)
+      $("offerGrid").innerHTML = filtered
+        .map(({ o, idx }) => {
+          const tag = o.group === "card" ? (o.tenure ? `Card · ${o.tenure}m` : "Card") : o.category;
+          return `
+            <button type="button" class="offer-tile ${idx === currentIdx ? "active" : ""}" data-idx="${idx}">
+              <div class="offer-tile-top">
+                <span>${o.bank}</span>
+                <span class="offer-tile-tag">${tag}</span>
+              </div>
+              <div class="offer-tile-main">${formatBenefit(o)}</div>
+              <div class="offer-tile-sub">${o.title}</div>
+            </button>
+          `;
+        })
         .join("");
 
-      $("offerPills").querySelectorAll(".pill").forEach(btn => {
+      $("offerGrid").querySelectorAll(".offer-tile").forEach(btn => {
         btn.addEventListener("click", () => {
           const idx = parseInt(btn.dataset.idx, 10);
+          activeOfferGlobalIdx = idx;
           $("offersMenu").value = String(idx);
           applyOfferByIndex(idx);
         });
       });
 
-      renderOfferMeta(0, isPartial);
+      renderOfferMeta(currentIdx);
     }
 
-    function renderOfferMeta(idx, isPartial = false) {
+    function renderOfferMeta(idx) {
       const o = loadedOffers[idx];
       if (!o) { $("offerMetaRow").innerHTML = ""; return; }
       const chips = [
+        `<span class="badge ${o.group === "card" ? "green" : "blue"}">${o.group === "card" ? "Card Offer" : "Non-Card Offer"}</span>`,
         `<span class="badge">${o.bank}</span>`,
-        `<span class="badge green">${o.category}</span>`,
-        o.amount > 0 ? `<span class="badge">${o.discountType === "pct" ? o.amount + "% discount" : fmt(o.amount) + " discount"}</span>` : `<span class="badge">No numeric discount</span>`,
+        `<span class="badge">${o.category}</span>`,
+        o.amount > 0 ? `<span class="badge">${formatBenefit(o)}</span>` : "",
         o.tenure ? `<span class="badge">${o.tenure} months</span>` : "",
-        isPartial ? `<span class="badge" style="background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,0.35);">Partial fetch</span>` : ""
+        isPartialFetch ? `<span class="badge" style="background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,0.35);">Partial fetch</span>` : ""
       ].filter(Boolean);
       $("offerMetaRow").innerHTML = chips.join("");
     }
@@ -939,24 +1073,28 @@
     function applyOfferByIndex(idx) {
       const o = loadedOffers[idx];
       if (!o) return;
+      activeOfferGlobalIdx = idx;
 
-      $("offerPills").querySelectorAll(".pill").forEach((b, i) => b.classList.toggle("active", i === idx));
-      renderOfferMeta(idx);
+      if (o.group === "card") {
+        if (PRESETS[o.presetKey]) selectBankPreset(o.presetKey);
+        if (o.tenure) $("tenure").value = o.tenure;
+        if (o.amount > 0 && o.discountType !== "none") {
+          $("emiDiscountToggle").checked = true;
+          $("emiDiscount").value = o.amount;
+          $("emiDiscountType").value = o.discountType;
+        }
+      } else {
+        // Non-card / Exchange / Amazon Pay routes to Cash/Upfront discount
+        if (o.amount > 0 && o.discountType !== "none") {
+          $("cashDiscount").value = o.amount;
+          $("cashDiscountType").value = o.discountType;
+        }
+      }
 
-      if (PRESETS[o.presetKey]) {
-        selectBankPreset(o.presetKey);
-      }
-      if (o.tenure) {
-        $("tenure").value = o.tenure;
-      }
-      if (o.amount > 0 && o.discountType !== "none") {
-        $("emiDiscountToggle").checked = true;
-        $("emiDiscount").value = o.amount;
-        $("emiDiscountType").value = o.discountType;
-      }
+      renderOffersView();
       syncVisibility();
       calculate();
-      showStatus(`Applied ${o.bank} (${o.category}) to calculator.`, "ok");
+      showStatus(`Applied ${o.bank} (${formatBenefit(o)}) to calculator.`, "ok");
     }
 
     async function fetchOffers() {
@@ -988,19 +1126,18 @@
         if (data.title) $("fetchedTitle").textContent = data.title;
         if (data.price > 0) $("basePrice").value = data.price;
 
-        renderOffersMenu(data.offers || [], !!data.partial);
+        isPartialFetch = !!data.partial;
+        loadedOffers = (data.offers || []).map(normalizeOffer).filter(Boolean);
+        activeFilter = "all";
+        activeOfferGlobalIdx = loadedOffers.length ? 0 : -1;
+        renderOffersView();
 
-        const bankOffersCount = (data.offers || []).filter(o => o.bank && o.bank !== "Card Offer").length;
-        if (data.partial || bankOffersCount === 0) {
-          showStatus(data.note || "Partial fetch: Amazon masked bank cards. Pick from menu or use Smart Paste.", "info");
+        const cardCount = loadedOffers.filter(o => o.group === "card").length;
+        if (isPartialFetch || cardCount === 0) {
+          showStatus(data.note || "Partial fetch: bank carousel masked. Filter offers or use Smart Paste.", "info");
           $("smartPasteDetails").open = true;
         } else {
-          if (data.instantDiscount > 0) {
-            $("emiDiscountToggle").checked = true;
-            $("emiDiscount").value = data.instantDiscount;
-            $("emiDiscountType").value = "flat";
-          }
-          showStatus(`Fetched ${data.offers.length} offers. Choose a card from the menu.`, "ok");
+          showStatus(`Fetched ${loadedOffers.length} offers (${cardCount} card, ${loadedOffers.length - cardCount} non-card).`, "ok");
         }
         syncVisibility();
         calculate();
@@ -1017,12 +1154,16 @@
       if (priceM) $("basePrice").value = parseFloat(priceM[1].replace(/,/g, ""));
 
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsed = lines.length ? lines.map(normalizeOffer) : [normalizeOffer(text)];
-      renderOffersMenu(parsed, false);
+      const parsed = (lines.length ? lines.map(normalizeOffer) : [normalizeOffer(text)]).filter(Boolean);
+      isPartialFetch = false;
+      loadedOffers = parsed;
+      activeFilter = "all";
+      activeOfferGlobalIdx = parsed.length ? 0 : -1;
+      renderOffersView();
 
-      const firstWithDisc = parsed.findIndex(o => o.amount > 0);
-      applyOfferByIndex(firstWithDisc >= 0 ? firstWithDisc : 0);
-      showStatus(`Parsed ${parsed.length} offer line(s) into the dropdown menu.`, "ok");
+      const firstCard = parsed.findIndex(o => o.group === "card" && o.amount > 0);
+      applyOfferByIndex(firstCard >= 0 ? firstCard : 0);
+      showStatus(`Parsed ${parsed.length} offer(s) into uniform tiles & dropdown.`, "ok");
     }
 
     function downloadCSV() {
@@ -1079,16 +1220,34 @@
       calculate();
     });
 
+    $("offerFilterTabs").querySelectorAll(".filter-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        renderOffersView();
+      });
+    });
+
     $("fetchBtn").addEventListener("click", fetchOffers);
-    $("offersMenu").addEventListener("change", e => renderOfferMeta(parseInt(e.target.value, 10)));
-    $("applyOfferBtn").addEventListener("click", () => applyOfferByIndex(parseInt($("offersMenu").value, 10)));
+    $("offersMenu").addEventListener("change", e => {
+      const idx = parseInt(e.target.value, 10);
+      if (!Number.isNaN(idx)) {
+        activeOfferGlobalIdx = idx;
+        renderOffersView();
+      }
+    });
+    $("applyOfferBtn").addEventListener("click", () => {
+      const idx = parseInt($("offersMenu").value, 10);
+      if (!Number.isNaN(idx)) applyOfferByIndex(idx);
+    });
     $("clearOfferBtn").addEventListener("click", () => {
       $("emiDiscountToggle").checked = false;
       $("emiDiscount").value = 0;
-      $("offerPills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      $("cashDiscount").value = 0;
+      activeOfferGlobalIdx = -1;
+      renderOffersView();
       syncVisibility();
       calculate();
-      showStatus("Cleared applied offer discount.", "info");
+      showStatus("Cleared applied card & cash/exchange discounts.", "info");
     });
 
     $("parsePasteBtn").addEventListener("click", () => parseSmartText($("rawOfferText").value));
@@ -1097,7 +1256,9 @@
         "Price: ₹71,999",
         "ICICI Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
         "Axis Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
-        "HDFC Bank Credit Card - 12m No Cost EMI"
+        "HDFC Bank Credit Card - 12m No Cost EMI",
+        "Exchange Your Old Phone - Save up to ₹16,150",
+        "Amazon Pay cashback - Save ₹2,159"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
@@ -1105,7 +1266,8 @@
     $("sampleLaptopBtn").addEventListener("click", () => {
       const sample = [
         "Price: ₹74,990",
-        "ICICI Bank Credit Card - Flat ₹5,000 Instant Discount, 9m No Cost EMI"
+        "ICICI Bank Credit Card - Flat ₹5,000 Instant Discount, 9m No Cost EMI",
+        "Exchange old laptop - Save up to ₹12,000"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
