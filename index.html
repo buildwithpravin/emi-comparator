@@ -1,0 +1,1250 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No-Cost EMI vs Cash Now Comparator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    colors: {
+                        navy: {
+                            950: '#060b16',
+                            900: '#0b1222',
+                            800: '#131d35',
+                            700: '#1d2b4a',
+                            600: '#293d66'
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: radial-gradient(circle at top right, #131d35 0%, #060b16 58%);
+            color: #f1f5f9;
+            min-height: 100vh;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type="number"] { -moz-appearance: textfield; }
+        .glass {
+            background: rgba(19, 29, 53, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+        }
+        .scroll-thin::-webkit-scrollbar { height: 6px; width: 6px; }
+        .scroll-thin::-webkit-scrollbar-track { background: #0b1222; border-radius: 4px; }
+        .scroll-thin::-webkit-scrollbar-thumb { background: #293d66; border-radius: 4px; }
+        .tip-box { display: none; }
+        .tip-trigger:hover .tip-box,
+        .tip-trigger:focus .tip-box { display: block; }
+    </style>
+</head>
+<body class="antialiased pb-16 overflow-x-hidden">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-navy-950/90 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold text-lg shadow-lg shadow-gold-500/20 shrink-0">
+                    ₹
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white truncate">
+                        No-Cost EMI <span class="text-gold-400">vs</span> Cash Now Comparator
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Indian Credit Cards • GitHub Pages + Cloudflare Worker Ready</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="resetDefaults()" class="px-3 py-2 text-xs font-semibold text-slate-200 bg-navy-800 hover:bg-navy-700 border border-white/10 rounded-xl transition">
+                    Reset
+                </button>
+                <button type="button" onclick="saveScenario()" class="px-3.5 py-2 text-xs font-bold text-navy-950 bg-gold-400 hover:bg-gold-500 rounded-xl shadow transition flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                    </svg>
+                    Save Scenario
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-gold-400 text-navy-950 text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl"></div>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+
+        <!-- 1. Cloudflare Worker Proxy Auto-Fetch Panel -->
+        <section class="glass rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider bg-gold-500/20 text-gold-400 border border-gold-400/30 rounded-md">Auto-Fetch</span>
+                    <h2 class="text-sm sm:text-base font-bold text-white">Cloudflare Worker Proxy & Amazon.in Importer</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="loadSample('smartphone')" class="px-2.5 py-1.5 text-xs font-semibold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-white/10 rounded-xl transition">
+                        📱 Sample Smartphone
+                    </button>
+                    <button type="button" onclick="loadSample('laptop')" class="px-2.5 py-1.5 text-xs font-semibold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-white/10 rounded-xl transition">
+                        💻 Sample Laptop
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="lg:col-span-4">
+                    <label for="workerUrl" class="block text-xs font-semibold text-slate-300 mb-1">Cloudflare Worker Proxy URL</label>
+                    <input type="url" id="workerUrl" placeholder="https://amazon-emi-proxy.example.workers.dev" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-navy-950/80 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:border-gold-400 outline-none">
+                </div>
+                <div class="lg:col-span-6">
+                    <label for="amazonUrl" class="block text-xs font-semibold text-slate-300 mb-1">Amazon.in Product URL</label>
+                    <input type="url" id="amazonUrl" placeholder="https://www.amazon.in/dp/B0DGJ9K9T1" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-navy-950/80 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:border-gold-400 outline-none">
+                </div>
+                <div class="lg:col-span-2 flex items-end">
+                    <button type="button" id="fetchOffersBtn" onclick="fetchOffersFromWorker()" class="w-full px-4 py-2.5 text-xs sm:text-sm font-bold text-navy-950 bg-gold-400 hover:bg-gold-500 rounded-xl shadow transition flex items-center justify-center gap-1.5 disabled:opacity-60">
+                        <span id="fetchBtnLabel">Fetch Offers</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Status Banner -->
+            <div id="fetchStatusBanner" class="hidden rounded-xl p-3.5 text-xs border"></div>
+
+            <!-- Extracted Product Title & Offer Pills -->
+            <div id="extractedOffersPanel" class="hidden rounded-xl bg-navy-950/70 border border-white/10 p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p id="extractedProductTitle" class="text-xs sm:text-sm font-bold text-white"></p>
+                    <span class="text-[11px] text-slate-400">Tap an offer pill to apply ₹ discount to EMI</span>
+                </div>
+                <div id="offerPillsContainer" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Collapsible Smart Paste Offer Text (Fallback) -->
+            <div class="border-t border-white/10 pt-3">
+                <button type="button" onclick="toggleSmartPaste()" class="flex items-center gap-2 text-xs font-semibold text-slate-300 hover:text-gold-400 transition">
+                    <svg id="smartPasteChevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                    Smart Paste Offer Text (Fallback)
+                </button>
+                <div id="smartPasteBody" class="hidden mt-3 space-y-2.5">
+                    <textarea id="smartPasteText" rows="3" placeholder="Paste product price, instant bank discount, and EMI tenure text from Amazon.in (e.g., ₹69,900 • Flat INR 4,000 Instant Discount on HDFC Credit Card EMI • No Cost EMI on 3, 6, 9 months)" class="w-full px-3 py-2.5 text-xs sm:text-sm bg-navy-950/80 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:border-gold-400 outline-none resize-none"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="smartPasteSummary" class="text-xs text-emerald-400 font-medium"></span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="document.getElementById('smartPasteText').value=''; document.getElementById('smartPasteSummary').textContent='';" class="px-3 py-1.5 text-xs font-semibold text-slate-300 bg-navy-800 hover:bg-navy-700 rounded-xl border border-white/10">
+                                Clear
+                            </button>
+                            <button type="button" onclick="parseSmartPaste()" class="px-3.5 py-1.5 text-xs font-bold text-navy-950 bg-gold-400 hover:bg-gold-500 rounded-xl transition">
+                                Parse & Auto-Fill
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 2. Left Column: Full Customization & Credit Card Presets -->
+            <section class="lg:col-span-5 xl:col-span-4 glass rounded-2xl p-5 space-y-5 shadow-xl">
+                <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                    <h2 class="text-sm font-bold text-white">Customization & Card Rules</h2>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-400/20 px-2 py-0.5 rounded-full">Saved Locally</span>
+                </div>
+
+                <!-- Scenario Name -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Scenario Name</label>
+                    <input type="text" id="scenarioName" placeholder="e.g., iPhone 16 – HDFC 6M" class="w-full px-3 py-2 text-sm bg-navy-950/80 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:border-gold-400 outline-none">
+                </div>
+
+                <!-- Credit Card Preset -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">Credit Card Preset</label>
+                    <select id="cardPreset" onchange="applyPreset()" class="w-full px-3 py-2 text-sm font-medium bg-navy-950/80 border border-white/15 rounded-xl text-white focus:border-gold-400 outline-none">
+                        <option value="hdfc">HDFC Bank (₹299 + 18% GST, 16% p.a.)</option>
+                        <option value="icici">ICICI Bank (₹199 + 18% GST, 15.99% p.a.)</option>
+                        <option value="sbi">SBI Card (₹99 + 18% GST, 15% p.a.)</option>
+                        <option value="axis">Axis Bank (₹199 + 18% GST, 16% p.a.)</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+
+                <!-- Base Product Price -->
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label class="text-xs font-semibold text-slate-300">Product Base Price (₹)</label>
+                        <div class="relative">
+                            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">₹</span>
+                            <input type="number" id="productPrice" min="0" step="500" value="59999" class="w-32 pl-6 pr-2.5 py-1.5 text-sm font-bold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                        </div>
+                    </div>
+                    <input type="range" id="productPriceSlider" min="5000" max="250000" step="500" value="59999" class="w-full accent-gold-400 cursor-pointer">
+                </div>
+
+                <!-- Cash Now Discount -->
+                <div class="pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-slate-300">Cash Now Discount</label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="enableCashDisc" class="sr-only peer" onchange="toggleCashDisc()">
+                            <div class="w-9 h-5 bg-navy-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-400"></div>
+                        </label>
+                    </div>
+                    <div id="cashDiscControls" class="hidden flex items-center justify-end gap-1.5 mt-2">
+                        <div class="inline-flex rounded-lg border border-white/15 overflow-hidden text-xs">
+                            <button type="button" id="cashDiscAmtBtn" onclick="setDiscType('cash', 'amt')" class="px-2.5 py-1 bg-gold-400 text-navy-950 font-bold">₹</button>
+                            <button type="button" id="cashDiscPctBtn" onclick="setDiscType('cash', 'pct')" class="px-2.5 py-1 bg-navy-950 text-slate-300 font-semibold">%</button>
+                        </div>
+                        <input type="number" id="cashDiscount" min="0" step="100" value="0" class="w-28 px-2.5 py-1 text-sm font-semibold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Toggleable Instant Discount on EMI (Upfront Principal Reduction) -->
+                <div class="pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                            Instant Discount on EMI
+                            <span class="tip-trigger relative cursor-help text-slate-400" tabindex="0">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+                                <span class="tip-box absolute left-0 bottom-6 w-64 p-2.5 bg-navy-950 text-slate-200 border border-white/15 text-[11px] font-normal rounded-lg shadow-xl z-20">
+                                    Deducted upfront from Product Base Price BEFORE calculating the No-Cost EMI interest discount, lowering actual loan principal, monthly interest, GST on interest, and % processing fee.
+                                </span>
+                            </span>
+                        </label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="enableEmiDisc" class="sr-only peer" checked onchange="toggleEmiDisc()">
+                            <div class="w-9 h-5 bg-navy-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-gold-400"></div>
+                        </label>
+                    </div>
+                    <div id="emiDiscControls" class="flex items-center justify-end gap-1.5 mt-2">
+                        <div class="inline-flex rounded-lg border border-white/15 overflow-hidden text-xs">
+                            <button type="button" id="emiDiscAmtBtn" onclick="setDiscType('emi', 'amt')" class="px-2.5 py-1 bg-gold-400 text-navy-950 font-bold">₹</button>
+                            <button type="button" id="emiDiscPctBtn" onclick="setDiscType('emi', 'pct')" class="px-2.5 py-1 bg-navy-950 text-slate-300 font-semibold">%</button>
+                        </div>
+                        <input type="number" id="emiInstantDiscount" min="0" step="100" value="3000" class="w-28 px-2.5 py-1 text-sm font-semibold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Tenure -->
+                <div class="pt-3 border-t border-white/10">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-semibold text-slate-300">EMI Tenure (Months)</label>
+                        <input type="number" id="tenure" min="1" max="60" value="6" class="w-20 px-2.5 py-1 text-sm font-bold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                    <div class="grid grid-cols-6 gap-1.5">
+                        <button type="button" data-t="3" onclick="setTenure(3)" class="t-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition">3M</button>
+                        <button type="button" data-t="6" onclick="setTenure(6)" class="t-btn py-1.5 text-xs font-bold rounded-lg border border-gold-400 bg-gold-400 text-navy-950 transition">6M</button>
+                        <button type="button" data-t="9" onclick="setTenure(9)" class="t-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition">9M</button>
+                        <button type="button" data-t="12" onclick="setTenure(12)" class="t-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition">12M</button>
+                        <button type="button" data-t="18" onclick="setTenure(18)" class="t-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition">18M</button>
+                        <button type="button" data-t="24" onclick="setTenure(24)" class="t-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition">24M</button>
+                    </div>
+                </div>
+
+                <!-- Annual Interest Rate & GST on Interest -->
+                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Interest Rate (% p.a.)</label>
+                        <input type="number" id="interestRate" min="0" max="48" step="0.01" value="16" class="w-full px-3 py-1.5 text-sm font-semibold bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">GST on Interest (%)</label>
+                        <input type="number" id="gstInterest" min="0" max="30" step="0.5" value="18" class="w-full px-3 py-1.5 text-sm font-semibold bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Processing Fee & GST on Processing Fee -->
+                <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">Processing Fee</label>
+                        <div class="flex items-center gap-1">
+                            <div class="inline-flex rounded-lg border border-white/15 overflow-hidden text-xs shrink-0">
+                                <button type="button" id="procAmtBtn" onclick="setDiscType('proc', 'amt')" class="px-2 py-1.5 bg-gold-400 text-navy-950 font-bold">₹</button>
+                                <button type="button" id="procPctBtn" onclick="setDiscType('proc', 'pct')" class="px-2 py-1.5 bg-navy-950 text-slate-300 font-semibold">%</button>
+                            </div>
+                            <input type="number" id="processingFee" min="0" step="1" value="299" class="w-full px-2 py-1.5 text-sm font-semibold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1">GST on Proc. Fee (%)</label>
+                        <input type="number" id="gstProcessing" min="0" max="30" step="0.5" value="18" class="w-full px-3 py-1.5 text-sm font-semibold bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                    </div>
+                </div>
+
+                <!-- Other One-Time Charges -->
+                <div class="pt-3 border-t border-white/10 flex items-center justify-between">
+                    <label class="text-xs font-semibold text-slate-300">Other One-Time Charges (₹)</label>
+                    <input type="number" id="otherCharges" min="0" step="10" value="0" class="w-28 px-2.5 py-1.5 text-sm font-semibold text-right bg-navy-950/80 border border-white/15 rounded-lg text-white focus:border-gold-400 outline-none">
+                </div>
+
+                <!-- Opportunity Cost (Time Value of Money) -->
+                <div class="pt-3 border-t border-white/10 bg-navy-950/60 -mx-5 -mb-5 px-5 py-4 rounded-b-2xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="text-xs font-bold text-emerald-400">Opportunity Cost (TVM)</label>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="includeOppCost" checked class="sr-only peer" onchange="calculate()">
+                            <div class="w-9 h-5 bg-navy-700 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+                    <div id="oppCostRow" class="flex items-center justify-between transition-opacity">
+                        <span class="text-xs text-slate-300">Expected Return (% p.a.)</span>
+                        <input type="number" id="oppRate" min="0" max="25" step="0.5" value="7" class="w-24 px-2.5 py-1 text-sm font-semibold text-right bg-navy-900 border border-white/15 rounded-lg text-white focus:border-emerald-400 outline-none">
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Right Column: Results Dashboard, Charts & Persistence -->
+            <section class="lg:col-span-7 xl:col-span-8 space-y-6">
+
+                <!-- Verdict Banner -->
+                <div id="verdictBanner" class="rounded-2xl p-5 border shadow-xl bg-emerald-500/10 border-emerald-400/30">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">Verdict</p>
+                            <h2 id="verdictTitle" class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">Calculating...</h2>
+                            <p id="verdictDesc" class="text-xs sm:text-sm text-slate-300 mt-1"></p>
+                        </div>
+                        <div class="bg-navy-950/80 px-5 py-3 rounded-xl border border-white/10 text-right shrink-0">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net Savings</p>
+                            <p id="verdictSavings" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">₹0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Side-by-Side Summary Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div id="cardCash" class="glass rounded-2xl p-5 shadow-lg border border-white/10">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Cash Now</span>
+                            <span id="badgeCash" class="hidden text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">Cheaper</span>
+                        </div>
+                        <p id="cashNetCost" class="text-3xl font-extrabold text-white">₹0</p>
+                        <p class="text-xs text-slate-400 mt-1">Effective upfront payment</p>
+                        <div class="mt-4 pt-3 border-t border-white/10 space-y-1.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Product Base Price</span>
+                                <span id="cashBaseOut" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Cash Now Discount</span>
+                                <span id="cashDiscOut" class="font-semibold text-emerald-400">-₹0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="cardEmi" class="glass rounded-2xl p-5 shadow-lg border border-white/10">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-gold-400">No-Cost EMI</span>
+                            <span id="badgeEmi" class="hidden text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full">Cheaper</span>
+                        </div>
+                        <p id="emiNetCost" class="text-3xl font-extrabold text-white">₹0</p>
+                        <p class="text-xs text-slate-400 mt-1">Effective cost (incl. GST, fees & TVM)</p>
+                        <div class="mt-4 pt-3 border-t border-white/10 space-y-1.5 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Actual Loan Principal</span>
+                                <span id="emiPrincipalOut" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Avg. Monthly EMI</span>
+                                <span id="emiMonthlyOut" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Total GST & Fees</span>
+                                <span id="emiFeesOut" class="font-semibold text-rose-400">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Nominal Outflow</span>
+                                <span id="emiNominalOut" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chart + Exact Fee Breakdown -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                    <div class="md:col-span-6 glass rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Total Cost Breakdown</h3>
+                            <p class="text-xs text-slate-400 mb-3">Inline SVG comparison of Cash vs. EMI</p>
+                        </div>
+                        <div id="chartContainer" class="w-full py-2"></div>
+                        <div class="flex flex-wrap gap-3 mt-3 text-[11px] font-medium text-slate-300">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>Principal / Cash</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-gold-400"></span>Interest</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>GST & Fees</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400"></span>TVM Benefit</span>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-6 glass rounded-2xl p-5 shadow-lg">
+                        <h3 class="text-sm font-bold text-white mb-3">Exact Fee Breakdown (EMI)</h3>
+                        <div class="space-y-2 text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Product Base Price</span>
+                                <span id="bdBasePrice" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                            <div class="flex justify-between" id="bdEmiInstDiscRow">
+                                <span class="text-slate-400">Instant Card Discount (EMI)</span>
+                                <span id="bdEmiInstDisc" class="font-semibold text-emerald-400">-₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Merchant Interest Discount</span>
+                                <span id="bdMerchantDisc" class="font-semibold text-emerald-400">-₹0</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-white/10">
+                                <span class="font-semibold text-white">Actual Loan Principal</span>
+                                <span id="bdPrincipal" class="font-bold text-gold-400">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Total Interest</span>
+                                <span id="bdInterest" class="font-semibold text-slate-200">₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">GST on Interest</span>
+                                <span id="bdGstInt" class="font-semibold text-rose-400">+₹0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-400">Processing Fee + GST</span>
+                                <span id="bdProcFee" class="font-semibold text-rose-400">+₹0</span>
+                            </div>
+                            <div class="flex justify-between hidden" id="bdOtherRow">
+                                <span class="text-slate-400">Other One-Time Charges</span>
+                                <span id="bdOther" class="font-semibold text-rose-400">+₹0</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-white/10" id="bdOppRow">
+                                <span class="text-emerald-400 font-medium">Opportunity Cost (TVM)</span>
+                                <span id="bdOpp" class="font-semibold text-emerald-400">-₹0</span>
+                            </div>
+                            <div class="flex justify-between pt-2 border-t border-white/15 text-sm">
+                                <span class="font-bold text-white">Net Effective EMI Cost</span>
+                                <span id="bdNet" class="font-extrabold text-gold-400">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amortization Schedule -->
+                <div class="glass rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Month-by-Month Amortization Schedule</h3>
+                            <p class="text-[11px] text-slate-400">Month 1 includes processing fee, GST on fee, and one-time charges</p>
+                        </div>
+                        <button type="button" onclick="downloadCSV()" class="px-3 py-1.5 text-xs font-bold text-navy-950 bg-gold-400 hover:bg-gold-500 rounded-xl transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Download CSV
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto scroll-thin max-h-80">
+                        <table class="w-full text-xs text-right whitespace-nowrap">
+                            <thead class="bg-navy-950/90 text-slate-300 font-semibold sticky top-0 border-b border-white/10">
+                                <tr>
+                                    <th class="px-4 py-3 text-left">Month</th>
+                                    <th class="px-4 py-3">Principal</th>
+                                    <th class="px-4 py-3">Interest</th>
+                                    <th class="px-4 py-3">GST on Int.</th>
+                                    <th class="px-4 py-3">Total Outflow</th>
+                                    <th class="px-4 py-3">Remaining Bal.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="amortizationBody" class="divide-y divide-white/5 text-slate-300"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Saved Scenarios -->
+                <div class="glass rounded-2xl p-4 sm:p-5 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-white">Saved Scenarios</h3>
+                        <span id="savedCount" class="text-xs font-medium text-slate-400">0 saved</span>
+                    </div>
+                    <div class="overflow-x-auto scroll-thin">
+                        <table class="w-full text-xs text-left whitespace-nowrap">
+                            <thead class="text-slate-400 border-b border-white/10">
+                                <tr>
+                                    <th class="pb-2 pr-4">Scenario</th>
+                                    <th class="pb-2 pr-4 text-right">Cash Now</th>
+                                    <th class="pb-2 pr-4 text-right">No-Cost EMI</th>
+                                    <th class="pb-2 pr-4">Verdict</th>
+                                    <th class="pb-2 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="savedScenariosBody" class="divide-y divide-white/5 text-slate-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // --- State & Storage Keys ---
+        const STORAGE_INPUTS = 'nc_emi_comparator_inputs_v1';
+        const STORAGE_SCENARIOS = 'nc_emi_comparator_scenarios_v1';
+        const STORAGE_WORKER_URL = 'nc_emi_comparator_worker_url_v1';
+
+        const discTypes = { cash: 'amt', emi: 'amt', proc: 'amt' };
+        let lastSchedule = [];
+
+        const PRESETS = {
+            hdfc: { proc: 299, procType: 'amt', gstProc: 18, gstInt: 18, rate: 16 },
+            icici: { proc: 199, procType: 'amt', gstProc: 18, gstInt: 18, rate: 15.99 },
+            sbi: { proc: 99, procType: 'amt', gstProc: 18, gstInt: 18, rate: 15 },
+            axis: { proc: 199, procType: 'amt', gstProc: 18, gstInt: 18, rate: 16 }
+        };
+
+        const SAMPLES = {
+            smartphone: {
+                url: 'https://www.amazon.in/dp/B0DGJ9K9T1',
+                text: '₹69,900 • Flat INR 4,000 Instant Discount on HDFC Credit Card EMI • No Cost EMI on 3, 6, 9 months',
+                name: 'iPhone 16 – HDFC 6M'
+            },
+            laptop: {
+                url: 'https://www.amazon.in/dp/B0CX23V2ZK',
+                text: '₹99,990 • Additional Flat ₹5,000 Instant Discount on ICICI Bank Credit Card EMI • No Cost EMI on 3, 6, 9, 12 months',
+                name: 'MacBook Air M3 – ICICI 12M'
+            }
+        };
+
+        const el = {
+            workerUrl: document.getElementById('workerUrl'),
+            amazonUrl: document.getElementById('amazonUrl'),
+            fetchOffersBtn: document.getElementById('fetchOffersBtn'),
+            fetchBtnLabel: document.getElementById('fetchBtnLabel'),
+            fetchStatusBanner: document.getElementById('fetchStatusBanner'),
+            extractedOffersPanel: document.getElementById('extractedOffersPanel'),
+            extractedProductTitle: document.getElementById('extractedProductTitle'),
+            offerPillsContainer: document.getElementById('offerPillsContainer'),
+            smartPasteText: document.getElementById('smartPasteText'),
+            smartPasteSummary: document.getElementById('smartPasteSummary'),
+            scenarioName: document.getElementById('scenarioName'),
+            cardPreset: document.getElementById('cardPreset'),
+            productPrice: document.getElementById('productPrice'),
+            productPriceSlider: document.getElementById('productPriceSlider'),
+            enableCashDisc: document.getElementById('enableCashDisc'),
+            cashDiscount: document.getElementById('cashDiscount'),
+            enableEmiDisc: document.getElementById('enableEmiDisc'),
+            emiInstantDiscount: document.getElementById('emiInstantDiscount'),
+            tenure: document.getElementById('tenure'),
+            interestRate: document.getElementById('interestRate'),
+            gstInterest: document.getElementById('gstInterest'),
+            processingFee: document.getElementById('processingFee'),
+            gstProcessing: document.getElementById('gstProcessing'),
+            otherCharges: document.getElementById('otherCharges'),
+            includeOppCost: document.getElementById('includeOppCost'),
+            oppRate: document.getElementById('oppRate')
+        };
+
+        // --- Utilities ---
+        function formatINR(num) {
+            const val = Number.isFinite(num) ? num : 0;
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 0
+            }).format(val);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(t._timer);
+            t._timer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function setStatusBanner(type, message) {
+            const b = el.fetchStatusBanner;
+            b.classList.remove('hidden');
+            if (type === 'error') {
+                b.className = 'rounded-xl p-3.5 text-xs border bg-rose-500/10 border-rose-400/30 text-rose-200';
+            } else if (type === 'warn') {
+                b.className = 'rounded-xl p-3.5 text-xs border bg-amber-500/10 border-amber-400/30 text-amber-200';
+            } else {
+                b.className = 'rounded-xl p-3.5 text-xs border bg-emerald-500/10 border-emerald-400/30 text-emerald-200';
+            }
+            b.textContent = message;
+        }
+
+        function toggleSmartPaste(forceOpen) {
+            const body = document.getElementById('smartPasteBody');
+            const chev = document.getElementById('smartPasteChevron');
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : body.classList.contains('hidden');
+            body.classList.toggle('hidden', !shouldOpen);
+            chev.classList.toggle('rotate-180', shouldOpen);
+        }
+
+        // --- 1. Cloudflare Worker Proxy Auto-Fetch ---
+        async function fetchOffersFromWorker() {
+            const workerRaw = (el.workerUrl.value || '').trim().replace(/\/+$/, '');
+            const amazonRaw = (el.amazonUrl.value || '').trim();
+
+            try { localStorage.setItem(STORAGE_WORKER_URL, workerRaw); } catch (e) {}
+
+            if (!workerRaw) {
+                setStatusBanner('warn', 'Enter your Cloudflare Worker Proxy URL first, or open "Smart Paste Offer Text (Fallback)" below.');
+                toggleSmartPaste(true);
+                return;
+            }
+            if (!amazonRaw || !/^https?:\/\//i.test(amazonRaw)) {
+                setStatusBanner('warn', 'Please enter a valid Amazon.in product URL starting with http:// or https://.');
+                return;
+            }
+
+            const endpoint = `${workerRaw}?url=${encodeURIComponent(amazonRaw)}`;
+            el.fetchOffersBtn.disabled = true;
+            el.fetchBtnLabel.textContent = 'Fetching...';
+
+            try {
+                const res = await fetch(endpoint, { method: 'GET' });
+                if (!res.ok) {
+                    throw new Error(`Worker responded with HTTP ${res.status}`);
+                }
+                const data = await res.json();
+
+                if (data && data.blocked) {
+                    setStatusBanner('error', data.error || 'Amazon blocked the proxy request (CAPTCHA / anti-bot). Use "Smart Paste Offer Text (Fallback)" below.');
+                    toggleSmartPaste(true);
+                    return;
+                }
+
+                if (!data || data.ok === false) {
+                    throw new Error((data && data.error) || 'Invalid response from Worker.');
+                }
+
+                // Populate Product Base Price
+                if (typeof data.price === 'number' && data.price > 0) {
+                    const roundedPrice = Math.round(data.price);
+                    el.productPrice.value = roundedPrice;
+                    el.productPriceSlider.value = Math.min(250000, Math.max(5000, roundedPrice));
+                }
+
+                // Populate Instant Discount on EMI
+                const disc = Number(data.instantDiscount) || 0;
+                if (disc > 0) {
+                    el.enableEmiDisc.checked = true;
+                    document.getElementById('emiDiscControls').classList.remove('hidden');
+                    setDiscType('emi', 'amt', true);
+                    el.emiInstantDiscount.value = Math.round(disc);
+                }
+
+                // Display Title & Offer Pills
+                const offers = Array.isArray(data.offers) ? data.offers : [];
+                if (data.title || offers.length > 0) {
+                    el.extractedOffersPanel.classList.remove('hidden');
+                    el.extractedProductTitle.textContent = data.title || 'Extracted Amazon Offers';
+                    if (!el.scenarioName.value.trim() && data.title) {
+                        el.scenarioName.value = data.title.slice(0, 48);
+                    }
+                    renderOfferPills(offers);
+                }
+
+                setStatusBanner('success', `Fetched ${offers.length} offer(s) from Worker and updated comparison.`);
+                calculate();
+                showToast('Offers fetched & calculated!');
+            } catch (err) {
+                setStatusBanner(
+                    'error',
+                    `Worker fetch failed (${err.message || 'Network/CORS error'}). Check your Worker URL & CORS headers, or use "Smart Paste Offer Text (Fallback)" below.`
+                );
+                toggleSmartPaste(true);
+            } finally {
+                el.fetchOffersBtn.disabled = false;
+                el.fetchBtnLabel.textContent = 'Fetch Offers';
+            }
+        }
+
+        function renderOfferPills(offers) {
+            el.offerPillsContainer.innerHTML = '';
+            if (!offers.length) {
+                el.offerPillsContainer.innerHTML = '<span class="text-xs text-slate-400">No bank offer strings returned.</span>';
+                return;
+            }
+            offers.forEach(offerText => {
+                const text = String(offerText).trim();
+                const amtMatch = text.match(/(?:₹|INR|Rs\.?)\s*([\d,]+)/i);
+                const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 0;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'px-3 py-1.5 text-xs font-medium rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-100 border border-gold-400/30 transition text-left';
+                btn.textContent = text;
+                btn.addEventListener('click', () => {
+                    if (amount > 0) {
+                        el.enableEmiDisc.checked = true;
+                        document.getElementById('emiDiscControls').classList.remove('hidden');
+                        setDiscType('emi', 'amt', true);
+                        el.emiInstantDiscount.value = Math.round(amount);
+                        calculate();
+                        showToast(`Applied ${formatINR(amount)} EMI discount`);
+                    } else {
+                        showToast('No rupee amount detected in this offer');
+                    }
+                });
+                el.offerPillsContainer.appendChild(btn);
+            });
+        }
+
+        // --- Smart Paste Fallback Parser ---
+        function parseSmartPaste() {
+            const raw = (el.smartPasteText.value || '').trim();
+            if (!raw) {
+                showToast('Paste offer text first');
+                return;
+            }
+
+            const notes = [];
+            const amounts = [...raw.matchAll(/(?:₹|INR|Rs\.?)\s*([\d,]+(?:\.\d{1,2})?)/gi)]
+                .map(m => parseFloat(m[1].replace(/,/g, '')))
+                .filter(v => Number.isFinite(v) && v > 0);
+
+            if (amounts.length > 0) {
+                const price = Math.max(...amounts);
+                if (price >= 500) {
+                    el.productPrice.value = Math.round(price);
+                    el.productPriceSlider.value = Math.min(250000, Math.max(5000, Math.round(price)));
+                    notes.push(`Price ${formatINR(price)}`);
+                }
+            }
+
+            const discMatch =
+                raw.match(/(?:flat|up\s*to|save|instant\s*discount(?:\s*of)?)\s*(?:₹|INR|Rs\.?)\s*([\d,]+)/i) ||
+                raw.match(/(?:₹|INR|Rs\.?)\s*([\d,]+)\s*(?:off|instant\s*discount|cashback)/i);
+
+            if (discMatch) {
+                const disc = parseFloat(discMatch[1].replace(/,/g, ''));
+                if (disc > 0) {
+                    el.enableEmiDisc.checked = true;
+                    document.getElementById('emiDiscControls').classList.remove('hidden');
+                    setDiscType('emi', 'amt', true);
+                    el.emiInstantDiscount.value = Math.round(disc);
+                    notes.push(`EMI Discount ${formatINR(disc)}`);
+                }
+            }
+
+            const tenureList = raw.match(/(?:3|6|9|12|18|24)(?:\s*,\s*(?:3|6|9|12|18|24))+/);
+            const singleTenure = raw.match(/(\d{1,2})\s*(?:months?|m\b)/i);
+            if (tenureList) {
+                const nums = tenureList[0].split(',').map(s => parseInt(s.trim(), 10));
+                const pick = nums.includes(6) ? 6 : nums[nums.length - 1];
+                setTenure(pick);
+                notes.push(`Tenure ${pick}M`);
+            } else if (singleTenure) {
+                const m = parseInt(singleTenure[1], 10);
+                if (m >= 1 && m <= 60) {
+                    setTenure(m);
+                    notes.push(`Tenure ${m}M`);
+                }
+            }
+
+            if (/hdfc/i.test(raw)) { el.cardPreset.value = 'hdfc'; applyPreset(true); notes.push('HDFC'); }
+            else if (/icici/i.test(raw)) { el.cardPreset.value = 'icici'; applyPreset(true); notes.push('ICICI'); }
+            else if (/sbi/i.test(raw)) { el.cardPreset.value = 'sbi'; applyPreset(true); notes.push('SBI Card'); }
+            else if (/axis/i.test(raw)) { el.cardPreset.value = 'axis'; applyPreset(true); notes.push('Axis'); }
+
+            calculate();
+            el.smartPasteSummary.textContent = notes.length ? `Parsed: ${notes.join(' • ')}` : 'No standard patterns detected.';
+            showToast('Smart Paste applied!');
+        }
+
+        function loadSample(key) {
+            const s = SAMPLES[key];
+            if (!s) return;
+            el.amazonUrl.value = s.url;
+            el.scenarioName.value = s.name;
+            el.smartPasteText.value = s.text;
+            toggleSmartPaste(true);
+            parseSmartPaste();
+        }
+
+        // --- Controls & Presets ---
+        function applyPreset(skipCalc) {
+            const p = PRESETS[el.cardPreset.value];
+            if (p) {
+                el.processingFee.value = p.proc;
+                el.gstProcessing.value = p.gstProc;
+                el.gstInterest.value = p.gstInt;
+                el.interestRate.value = p.rate;
+                setDiscType('proc', p.procType, true);
+            }
+            if (!skipCalc) calculate();
+        }
+
+        function toggleCashDisc() {
+            document.getElementById('cashDiscControls').classList.toggle('hidden', !el.enableCashDisc.checked);
+            calculate();
+        }
+
+        function toggleEmiDisc() {
+            document.getElementById('emiDiscControls').classList.toggle('hidden', !el.enableEmiDisc.checked);
+            calculate();
+        }
+
+        function setDiscType(target, type, skipCalc) {
+            discTypes[target] = type;
+            const pairs = {
+                cash: ['cashDiscAmtBtn', 'cashDiscPctBtn'],
+                emi: ['emiDiscAmtBtn', 'emiDiscPctBtn'],
+                proc: ['procAmtBtn', 'procPctBtn']
+            };
+            const [amtId, pctId] = pairs[target];
+            const active = 'bg-gold-400 text-navy-950 font-bold';
+            const inactive = 'bg-navy-950 text-slate-300 font-semibold';
+            const pad = target === 'proc' ? 'px-2 py-1.5' : 'px-2.5 py-1';
+            document.getElementById(amtId).className = `${pad} ${type === 'amt' ? active : inactive}`;
+            document.getElementById(pctId).className = `${pad} ${type === 'pct' ? active : inactive}`;
+            if (!skipCalc) calculate();
+        }
+
+        function setTenure(months) {
+            el.tenure.value = months;
+            syncTenureButtons(months);
+            calculate();
+        }
+
+        function syncTenureButtons(months) {
+            document.querySelectorAll('.t-btn').forEach(btn => {
+                const isActive = parseInt(btn.dataset.t, 10) === parseInt(months, 10);
+                btn.className = isActive
+                    ? 't-btn py-1.5 text-xs font-bold rounded-lg border border-gold-400 bg-gold-400 text-navy-950 transition'
+                    : 't-btn py-1.5 text-xs font-semibold rounded-lg border border-white/10 bg-navy-950/70 text-slate-300 hover:bg-navy-700 transition';
+            });
+        }
+
+        function resetDefaults() {
+            el.scenarioName.value = '';
+            el.amazonUrl.value = '';
+            el.smartPasteText.value = '';
+            el.smartPasteSummary.textContent = '';
+            el.extractedOffersPanel.classList.add('hidden');
+            el.fetchStatusBanner.classList.add('hidden');
+            el.cardPreset.value = 'hdfc';
+            el.productPrice.value = 59999;
+            el.productPriceSlider.value = 59999;
+            el.enableCashDisc.checked = false;
+            el.cashDiscount.value = 0;
+            setDiscType('cash', 'amt', true);
+            document.getElementById('cashDiscControls').classList.add('hidden');
+            el.enableEmiDisc.checked = true;
+            el.emiInstantDiscount.value = 3000;
+            setDiscType('emi', 'amt', true);
+            document.getElementById('emiDiscControls').classList.remove('hidden');
+            setTenure(6);
+            el.interestRate.value = 16;
+            el.gstInterest.value = 18;
+            el.processingFee.value = 299;
+            setDiscType('proc', 'amt', true);
+            el.gstProcessing.value = 18;
+            el.otherCharges.value = 0;
+            el.includeOppCost.checked = true;
+            el.oppRate.value = 7;
+            calculate();
+            showToast('Reset to defaults');
+        }
+
+        // --- Core Calculation Engine ---
+        function calculate() {
+            const basePrice = Math.max(0, parseFloat(el.productPrice.value) || 0);
+
+            // Cash Now
+            const rawCashDisc = el.enableCashDisc.checked ? Math.max(0, parseFloat(el.cashDiscount.value) || 0) : 0;
+            const cashDiscAmt = Math.min(basePrice, discTypes.cash === 'pct' ? (basePrice * rawCashDisc / 100) : rawCashDisc);
+            const cashNetCost = Math.max(0, basePrice - cashDiscAmt);
+
+            // Instant Discount on EMI (deducted upfront from principal lending base)
+            const rawEmiDisc = el.enableEmiDisc.checked ? Math.max(0, parseFloat(el.emiInstantDiscount.value) || 0) : 0;
+            const emiInstDiscAmt = Math.min(basePrice, discTypes.emi === 'pct' ? (basePrice * rawEmiDisc / 100) : rawEmiDisc);
+            const priceAfterEmiInstDisc = Math.max(0, basePrice - emiInstDiscAmt);
+
+            const n = Math.max(1, Math.min(60, parseInt(el.tenure.value, 10) || 6));
+            const r = Math.max(0, parseFloat(el.interestRate.value) || 0) / 12 / 100;
+            const gstIntRate = Math.max(0, parseFloat(el.gstInterest.value) || 0) / 100;
+            const gstProcRate = Math.max(0, parseFloat(el.gstProcessing.value) || 0) / 100;
+            const rawProcFee = Math.max(0, parseFloat(el.processingFee.value) || 0);
+            const otherCharges = Math.max(0, parseFloat(el.otherCharges.value) || 0);
+            const includeOpp = el.includeOppCost.checked;
+            const oppMonthly = Math.max(0, parseFloat(el.oppRate.value) || 0) / 12 / 100;
+
+            document.getElementById('oppCostRow').classList.toggle('opacity-50', !includeOpp);
+
+            // Merchant interest discount deducted from reduced base to derive actual loan principal
+            let principal = priceAfterEmiInstDisc;
+            let merchantDisc = 0;
+            const baseEmi = priceAfterEmiInstDisc / n;
+
+            if (r > 0) {
+                const factor = Math.pow(1 + r, n);
+                principal = baseEmi * (factor - 1) / (r * factor);
+                merchantDisc = Math.max(0, priceAfterEmiInstDisc - principal);
+            }
+
+            // Processing Fee & GST (on reduced loan principal if %)
+            const procFee = discTypes.proc === 'pct' ? (principal * rawProcFee / 100) : rawProcFee;
+            const procFeeTotal = procFee * (1 + gstProcRate);
+            const upfrontExtra = procFeeTotal + otherCharges;
+
+            // Amortization & Opportunity Cost (TVM)
+            let balance = principal;
+            let totalInterest = 0;
+            let totalGstInt = 0;
+            let totalNominalOutflow = 0;
+            let oppPool = cashNetCost;
+            let oppBenefit = 0;
+            const schedule = [];
+
+            for (let m = 1; m <= n; m++) {
+                const interest = balance * r;
+                const principalPaid = m === n ? balance : (baseEmi - interest);
+                const gstInt = interest * gstIntRate;
+                const extra = m === 1 ? upfrontExtra : 0;
+                const outflow = principalPaid + interest + gstInt + extra;
+                const closing = Math.max(0, balance - principalPaid);
+
+                if (includeOpp && oppMonthly > 0) {
+                    const earned = Math.max(0, oppPool) * oppMonthly;
+                    oppBenefit += earned;
+                    oppPool = oppPool + earned - outflow;
+                }
+
+                totalInterest += interest;
+                totalGstInt += gstInt;
+                totalNominalOutflow += outflow;
+                schedule.push({ month: m, principal: principalPaid, interest, gstInterest: gstInt, outflow, closing });
+                balance = closing;
+            }
+
+            lastSchedule = schedule;
+
+            const totalFeesAndGst = totalGstInt + procFeeTotal + otherCharges;
+            const emiNetCost = totalNominalOutflow - (includeOpp ? oppBenefit : 0);
+            const avgMonthlyEmi = (principal + totalInterest + totalGstInt) / n;
+
+            // Verdict
+            const diff = cashNetCost - emiNetCost;
+            const banner = document.getElementById('verdictBanner');
+            const titleEl = document.getElementById('verdictTitle');
+            const descEl = document.getElementById('verdictDesc');
+            const savEl = document.getElementById('verdictSavings');
+            const badgeCash = document.getElementById('badgeCash');
+            const badgeEmi = document.getElementById('badgeEmi');
+            const cardCash = document.getElementById('cardCash');
+            const cardEmi = document.getElementById('cardEmi');
+
+            if (diff > 1) {
+                banner.className = 'rounded-2xl p-5 border shadow-xl bg-emerald-500/10 border-emerald-400/30';
+                titleEl.textContent = 'No-Cost EMI is Cheaper';
+                descEl.textContent = `Includes upfront EMI discount, GST, fees${includeOpp ? ', and TVM benefit' : ''}.`;
+                savEl.textContent = formatINR(diff);
+                savEl.className = 'text-2xl sm:text-3xl font-extrabold text-emerald-400';
+                badgeEmi.classList.remove('hidden');
+                badgeCash.classList.add('hidden');
+                cardEmi.className = 'glass rounded-2xl p-5 shadow-lg border-2 border-emerald-400/60';
+                cardCash.className = 'glass rounded-2xl p-5 shadow-lg border border-white/10';
+            } else if (diff < -1) {
+                banner.className = 'rounded-2xl p-5 border shadow-xl bg-gold-500/10 border-gold-400/30';
+                titleEl.textContent = 'Cash Now is Cheaper';
+                descEl.textContent = 'Upfront payment avoids GST on interest and card processing fees.';
+                savEl.textContent = formatINR(Math.abs(diff));
+                savEl.className = 'text-2xl sm:text-3xl font-extrabold text-gold-400';
+                badgeCash.classList.remove('hidden');
+                badgeEmi.classList.add('hidden');
+                cardCash.className = 'glass rounded-2xl p-5 shadow-lg border-2 border-gold-400/60';
+                cardEmi.className = 'glass rounded-2xl p-5 shadow-lg border border-white/10';
+            } else {
+                banner.className = 'rounded-2xl p-5 border shadow-xl bg-navy-800/80 border-white/10';
+                titleEl.textContent = 'Both Options Cost the Same';
+                descEl.textContent = 'No material savings between Cash Now and No-Cost EMI.';
+                savEl.textContent = formatINR(0);
+                savEl.className = 'text-2xl sm:text-3xl font-extrabold text-slate-200';
+                badgeCash.classList.add('hidden');
+                badgeEmi.classList.add('hidden');
+                cardCash.className = 'glass rounded-2xl p-5 shadow-lg border border-white/10';
+                cardEmi.className = 'glass rounded-2xl p-5 shadow-lg border border-white/10';
+            }
+
+            // Summary Cards
+            document.getElementById('cashNetCost').textContent = formatINR(cashNetCost);
+            document.getElementById('cashBaseOut').textContent = formatINR(basePrice);
+            document.getElementById('cashDiscOut').textContent = '-' + formatINR(cashDiscAmt);
+
+            document.getElementById('emiNetCost').textContent = formatINR(emiNetCost);
+            document.getElementById('emiPrincipalOut').textContent = formatINR(principal);
+            document.getElementById('emiMonthlyOut').textContent = formatINR(avgMonthlyEmi) + ' / mo';
+            document.getElementById('emiFeesOut').textContent = formatINR(totalFeesAndGst);
+            document.getElementById('emiNominalOut').textContent = formatINR(totalNominalOutflow);
+
+            // Exact Fee Breakdown
+            document.getElementById('bdBasePrice').textContent = formatINR(basePrice);
+            document.getElementById('bdEmiInstDiscRow').classList.toggle('hidden', emiInstDiscAmt === 0);
+            document.getElementById('bdEmiInstDisc').textContent = '-' + formatINR(emiInstDiscAmt);
+            document.getElementById('bdMerchantDisc').textContent = '-' + formatINR(merchantDisc);
+            document.getElementById('bdPrincipal').textContent = formatINR(principal);
+            document.getElementById('bdInterest').textContent = formatINR(totalInterest);
+            document.getElementById('bdGstInt').textContent = '+' + formatINR(totalGstInt);
+            document.getElementById('bdProcFee').textContent = '+' + formatINR(procFeeTotal);
+            document.getElementById('bdOtherRow').classList.toggle('hidden', otherCharges === 0);
+            document.getElementById('bdOther').textContent = '+' + formatINR(otherCharges);
+            document.getElementById('bdOppRow').classList.toggle('hidden', !includeOpp);
+            document.getElementById('bdOpp').textContent = '-' + formatINR(includeOpp ? oppBenefit : 0);
+            document.getElementById('bdNet').textContent = formatINR(emiNetCost);
+
+            renderChart(cashNetCost, principal, totalInterest, totalFeesAndGst, includeOpp ? oppBenefit : 0);
+            renderSchedule(schedule);
+            persistInputs();
+        }
+
+        // --- Inline SVG Chart ---
+        function renderChart(cashNet, principal, interest, feesGst, oppBenefit) {
+            const container = document.getElementById('chartContainer');
+            const emiGross = principal + interest + feesGst;
+            const maxVal = Math.max(cashNet, emiGross, 1);
+            const W = 320;
+            const barW = 300;
+
+            const cashPx = Math.max(2, (cashNet / maxVal) * barW);
+            const pPx = (principal / maxVal) * barW;
+            const iPx = (interest / maxVal) * barW;
+            const fPx = (feesGst / maxVal) * barW;
+            const tvmPx = Math.min(barW, (oppBenefit / maxVal) * barW);
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${W} ${oppBenefit > 0 ? 150 : 108}" class="w-full h-auto">
+                    <text x="0" y="14" fill="#cbd5e1" font-size="11" font-weight="600">Cash Now</text>
+                    <text x="${barW}" y="14" fill="#ffffff" font-size="11" font-weight="700" text-anchor="end">${formatINR(cashNet)}</text>
+                    <rect x="0" y="21" width="${barW}" height="24" rx="6" fill="#0b1222" />
+                    <rect x="0" y="21" width="${cashPx.toFixed(1)}" height="24" rx="6" fill="#3b82f6" />
+
+                    <text x="0" y="64" fill="#cbd5e1" font-size="11" font-weight="600">No-Cost EMI (Gross)</text>
+                    <text x="${barW}" y="64" fill="#ffffff" font-size="11" font-weight="700" text-anchor="end">${formatINR(emiGross)}</text>
+                    <rect x="0" y="71" width="${barW}" height="24" rx="6" fill="#0b1222" />
+                    <rect x="0" y="71" width="${pPx.toFixed(1)}" height="24" rx="4" fill="#3b82f6" />
+                    <rect x="${pPx.toFixed(1)}" y="71" width="${iPx.toFixed(1)}" height="24" fill="#fbbf24" />
+                    <rect x="${(pPx + iPx).toFixed(1)}" y="71" width="${fPx.toFixed(1)}" height="24" rx="4" fill="#f43f5e" />
+
+                    ${oppBenefit > 0 ? `
+                    <text x="0" y="114" fill="#34d399" font-size="11" font-weight="600">TVM Investment Benefit</text>
+                    <text x="${barW}" y="114" fill="#34d399" font-size="11" font-weight="700" text-anchor="end">-${formatINR(oppBenefit)}</text>
+                    <rect x="0" y="121" width="${barW}" height="16" rx="5" fill="#0b1222" />
+                    <rect x="0" y="121" width="${Math.max(4, tvmPx).toFixed(1)}" height="16" rx="5" fill="#34d399" />` : ''}
+                </svg>
+            `;
+        }
+
+        function renderSchedule(rows) {
+            document.getElementById('amortizationBody').innerHTML = rows.map(r => `
+                <tr class="hover:bg-white/5">
+                    <td class="px-4 py-2.5 text-left font-bold text-white">${r.month}</td>
+                    <td class="px-4 py-2.5 text-blue-300 font-medium">${formatINR(r.principal)}</td>
+                    <td class="px-4 py-2.5 text-gold-400">${formatINR(r.interest)}</td>
+                    <td class="px-4 py-2.5 text-rose-400">${formatINR(r.gstInterest)}</td>
+                    <td class="px-4 py-2.5 font-bold text-white">${formatINR(r.outflow)}</td>
+                    <td class="px-4 py-2.5 text-slate-400">${formatINR(r.closing)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function downloadCSV() {
+            if (!lastSchedule.length) return;
+            const headers = ['Month', 'Principal', 'Interest', 'GST on Interest', 'Total Outflow', 'Remaining Balance'];
+            const lines = lastSchedule.map(r => [
+                r.month, r.principal.toFixed(2), r.interest.toFixed(2),
+                r.gstInterest.toFixed(2), r.outflow.toFixed(2), r.closing.toFixed(2)
+            ].join(','));
+            const blob = new Blob([[headers.join(','), ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'no_cost_emi_amortization.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('CSV downloaded');
+        }
+
+        // --- Persistence ---
+        function collectInputs() {
+            return {
+                scenarioName: el.scenarioName.value,
+                amazonUrl: el.amazonUrl.value,
+                cardPreset: el.cardPreset.value,
+                productPrice: el.productPrice.value,
+                enableCashDisc: el.enableCashDisc.checked,
+                cashDiscount: el.cashDiscount.value,
+                cashDiscType: discTypes.cash,
+                enableEmiDisc: el.enableEmiDisc.checked,
+                emiInstantDiscount: el.emiInstantDiscount.value,
+                emiDiscType: discTypes.emi,
+                tenure: el.tenure.value,
+                interestRate: el.interestRate.value,
+                gstInterest: el.gstInterest.value,
+                processingFee: el.processingFee.value,
+                procDiscType: discTypes.proc,
+                gstProcessing: el.gstProcessing.value,
+                otherCharges: el.otherCharges.value,
+                includeOppCost: el.includeOppCost.checked,
+                oppRate: el.oppRate.value
+            };
+        }
+
+        function persistInputs() {
+            try {
+                localStorage.setItem(STORAGE_INPUTS, JSON.stringify(collectInputs()));
+                localStorage.setItem(STORAGE_WORKER_URL, (el.workerUrl.value || '').trim());
+            } catch (e) {}
+        }
+
+        function applyInputs(d) {
+            if (!d) return;
+            el.scenarioName.value = d.scenarioName || '';
+            el.amazonUrl.value = d.amazonUrl || '';
+            if (d.cardPreset) el.cardPreset.value = d.cardPreset;
+            if (d.productPrice !== undefined) {
+                el.productPrice.value = d.productPrice;
+                el.productPriceSlider.value = Math.min(250000, Math.max(5000, d.productPrice));
+            }
+            el.enableCashDisc.checked = d.enableCashDisc === true;
+            el.cashDiscount.value = d.cashDiscount || 0;
+            if (d.cashDiscType) discTypes.cash = d.cashDiscType;
+            el.enableEmiDisc.checked = d.enableEmiDisc !== false;
+            el.emiInstantDiscount.value = d.emiInstantDiscount !== undefined ? d.emiInstantDiscount : 3000;
+            if (d.emiDiscType) discTypes.emi = d.emiDiscType;
+            if (d.tenure) el.tenure.value = d.tenure;
+            if (d.interestRate !== undefined) el.interestRate.value = d.interestRate;
+            if (d.gstInterest !== undefined) el.gstInterest.value = d.gstInterest;
+            if (d.processingFee !== undefined) el.processingFee.value = d.processingFee;
+            if (d.procDiscType) discTypes.proc = d.procDiscType;
+            if (d.gstProcessing !== undefined) el.gstProcessing.value = d.gstProcessing;
+            if (d.otherCharges !== undefined) el.otherCharges.value = d.otherCharges;
+            if (d.includeOppCost !== undefined) el.includeOppCost.checked = d.includeOppCost;
+            if (d.oppRate !== undefined) el.oppRate.value = d.oppRate;
+
+            document.getElementById('cashDiscControls').classList.toggle('hidden', !el.enableCashDisc.checked);
+            document.getElementById('emiDiscControls').classList.toggle('hidden', !el.enableEmiDisc.checked);
+            setDiscType('cash', discTypes.cash, true);
+            setDiscType('emi', discTypes.emi, true);
+            setDiscType('proc', discTypes.proc, true);
+            syncTenureButtons(el.tenure.value);
+        }
+
+        function saveScenario() {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '[]');
+                const payload = collectInputs();
+                const label = payload.scenarioName.trim() || `${formatINR(payload.productPrice)} • ${payload.tenure}M (${payload.cardPreset.toUpperCase()})`;
+                list.unshift({
+                    id: Date.now(),
+                    label,
+                    cashCost: document.getElementById('cashNetCost').textContent,
+                    emiCost: document.getElementById('emiNetCost').textContent,
+                    verdict: document.getElementById('verdictTitle').textContent,
+                    savings: document.getElementById('verdictSavings').textContent,
+                    payload
+                });
+                localStorage.setItem(STORAGE_SCENARIOS, JSON.stringify(list.slice(0, 20)));
+                renderSavedScenarios();
+                showToast('Scenario saved!');
+            } catch (e) {}
+        }
+
+        function loadScenario(id) {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '[]');
+                const item = list.find(x => x.id === id);
+                if (item) {
+                    applyInputs(item.payload);
+                    calculate();
+                    showToast(`Loaded "${item.label}"`);
+                }
+            } catch (e) {}
+        }
+
+        function deleteScenario(id) {
+            try {
+                const list = JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '[]').filter(x => x.id !== id);
+                localStorage.setItem(STORAGE_SCENARIOS, JSON.stringify(list));
+                renderSavedScenarios();
+            } catch (e) {}
+        }
+
+        function renderSavedScenarios() {
+            const tbody = document.getElementById('savedScenariosBody');
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem(STORAGE_SCENARIOS) || '[]'); } catch (e) {}
+            document.getElementById('savedCount').textContent = `${list.length} saved`;
+
+            if (!list.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-4 text-slate-400 italic text-center">No saved scenarios yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = list.map(item => `
+                <tr class="hover:bg-white/5">
+                    <td class="py-2.5 pr-4 font-semibold text-white">${item.label}</td>
+                    <td class="py-2.5 pr-4 text-right text-slate-300">${item.cashCost}</td>
+                    <td class="py-2.5 pr-4 text-right text-slate-300">${item.emiCost}</td>
+                    <td class="py-2.5 pr-4">
+                        <span class="text-emerald-400 font-semibold">${item.verdict}</span>
+                        <span class="text-slate-400 text-[11px]"> (${item.savings})</span>
+                    </td>
+                    <td class="py-2.5 text-right space-x-1.5">
+                        <button type="button" onclick="loadScenario(${item.id})" class="px-2.5 py-1 text-[11px] font-semibold bg-navy-800 hover:bg-navy-700 border border-white/10 rounded-md">Load</button>
+                        <button type="button" onclick="deleteScenario(${item.id})" class="px-2.5 py-1 text-[11px] font-semibold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 rounded-md">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Events & Init ---
+        el.productPrice.addEventListener('input', () => {
+            el.productPriceSlider.value = Math.min(250000, Math.max(5000, el.productPrice.value || 0));
+            calculate();
+        });
+        el.productPriceSlider.addEventListener('input', () => {
+            el.productPrice.value = el.productPriceSlider.value;
+            calculate();
+        });
+        el.tenure.addEventListener('input', () => {
+            syncTenureButtons(el.tenure.value);
+            calculate();
+        });
+        el.workerUrl.addEventListener('input', persistInputs);
+        ['scenarioName', 'amazonUrl', 'cashDiscount', 'emiInstantDiscount', 'interestRate', 'gstInterest', 'processingFee', 'gstProcessing', 'otherCharges', 'oppRate'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calculate);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const savedWorker = localStorage.getItem(STORAGE_WORKER_URL);
+                if (savedWorker) el.workerUrl.value = savedWorker;
+                const savedInputs = JSON.parse(localStorage.getItem(STORAGE_INPUTS));
+                if (savedInputs) applyInputs(savedInputs);
+            } catch (e) {}
+            renderSavedScenarios();
+            calculate();
+        });
+    </script>
+</body>
+</html>
+```
