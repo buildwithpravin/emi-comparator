@@ -310,7 +310,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 10px 12px;
-      min-height: 68px;
+      min-height: 70px;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
     }
@@ -446,7 +446,7 @@
 
     <header>
       <h1>No-Cost EMI vs Cash Now</h1>
-      <p>Exact Indian credit card comparison with Instant EMI Discount, GST, Processing Fee &amp; TVM</p>
+      <p>Exact Indian credit card comparison with Non-EMI vs EMI Offers, GST, Processing Fee &amp; TVM</p>
     </header>
 
     <!-- Amazon Auto-Fetch Panel -->
@@ -465,8 +465,9 @@
       <div id="offersPanel" class="offers-panel">
         <div class="filter-tabs" id="offerFilterTabs">
           <button type="button" class="filter-tab active" data-filter="all">All</button>
-          <button type="button" class="filter-tab" data-filter="card">Card Offers</button>
-          <button type="button" class="filter-tab" data-filter="non_card">Non-Card / Exchange</button>
+          <button type="button" class="filter-tab" data-filter="emi">EMI Offers</button>
+          <button type="button" class="filter-tab" data-filter="non_emi">Non-EMI Offers</button>
+          <button type="button" class="filter-tab" data-filter="exchange">Exchange</button>
         </div>
 
         <label for="offersMenu">Available Offers Menu</label>
@@ -484,7 +485,7 @@
       <details id="smartPasteDetails">
         <summary>Smart Paste Offer Text (Fallback if Amazon masks bank offers or shows CAPTCHA)</summary>
         <div style="margin-top:10px;">
-          <textarea id="rawOfferText" rows="4" placeholder="Paste price, bank card, exchange &amp; EMI lines (one offer per line)..."></textarea>
+          <textarea id="rawOfferText" rows="5" placeholder="Paste 'Buy for ₹...' (Non-EMI), '₹11,500 x 6m No Cost' (EMI), or 'Exchange' lines here..."></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <button class="btn btn-sm" id="parsePasteBtn" type="button">Parse Offer Text</button>
             <button class="btn btn-secondary btn-sm" id="sampleIphoneBtn" type="button">Sample: iPhone 16 ₹71,999</button>
@@ -515,7 +516,7 @@
           <input type="number" id="basePrice" value="50000" min="0" step="1" />
         </div>
         <div>
-          <label for="cashDiscount">Cash / Exchange Discount (Non-EMI)</label>
+          <label for="cashDiscount">Cash / Non-EMI Card Discount</label>
           <div class="input-row">
             <input type="number" id="cashDiscount" value="0" min="0" step="0.01" />
             <select id="cashDiscountType">
@@ -680,9 +681,9 @@
 
   <script>
     const WORKER_URL = "https://amazon-emi-proxy.trelon.workers.dev";
-    const STORAGE_KEY = "nc_emi_comparator_v5";
-    const SCENARIOS_KEY = "nc_emi_scenarios_v5";
-    const THEME_KEY = "nc_emi_theme_v5";
+    const STORAGE_KEY = "nc_emi_comparator_v6";
+    const SCENARIOS_KEY = "nc_emi_scenarios_v6";
+    const THEME_KEY = "nc_emi_theme_v6";
 
     const PRESETS = {
       hdfc:   { procFee: 299, procFeeType: "flat", annualRate: 16,    gstInterest: 18, gstProc: 18 },
@@ -693,6 +694,7 @@
     };
 
     const BANK_MATCHERS = [
+      { key: "icici", label: "Amazon Pay ICICI", re: /\bamazon pay icici\b/i },
       { key: "hdfc", label: "HDFC Bank", re: /\bhdfc\b/i },
       { key: "icici", label: "ICICI Bank", re: /\bicici\b/i },
       { key: "sbi", label: "SBI Card", re: /\bsbi\b/i },
@@ -701,7 +703,7 @@
       { key: "amex", label: "Amex", re: /\bamex|american express\b/i },
     ];
 
-    const NOISE_RE = /\b(free delivery|get it by|order within|see plans|see all emi|add to cart|buy now|exchan\b)\b|\$\{[^}]+\}/i;
+    const NOISE_RE = /\b(free delivery|get it by|order within|add to cart|buy now|exchan\b)\b|\$\{[^}]+\}/i;
 
     const $ = id => document.getElementById(id);
     const fmt = n => "₹" + Math.round(n).toLocaleString("en-IN");
@@ -852,7 +854,7 @@
       }
 
       $("cashTotalOut").textContent = fmt(cashNet);
-      $("cashSubOut").textContent = cashDiscAmt > 0 ? `Includes ${fmt(cashDiscAmt)} cash/exchange discount` : "No cash discount applied";
+      $("cashSubOut").textContent = cashDiscAmt > 0 ? `Includes ${fmt(cashDiscAmt)} cash/Non-EMI discount` : "No cash discount applied";
 
       $("emiTotalOut").textContent = fmt(totalEmiEffective);
       $("emiSubOut").textContent = `Base EMI: ${fmt(monthlyEmiBase)}/mo × ${n} mos`;
@@ -892,7 +894,7 @@
 
     function renderChart(cash, emiBase, gstInt, fees, oppBen) {
       const maxVal = Math.max(cash, emiBase + gstInt + fees, 1);
-      const scale = v => Math.max(0, (v / maxVal) * 260);
+      const scale = v => Math.max(0, (v / maxVal) * 200);
       const wCash = scale(cash);
       const wBase = scale(emiBase);
       const wGst = scale(gstInt);
@@ -929,33 +931,68 @@
       if (typeof item === "string") {
         const clean = item.replace(/\s+/g, " ").trim();
         if (!clean || NOISE_RE.test(clean)) return null;
+        if (/^price\s*:/i.test(clean)) return null;
+
         const isExchange = /\bexchange\b|\bold phone\b|\btrade-in\b/i.test(clean);
-        const isAmazonPay = /\bamazon pay\b/i.test(clean) && !/\bcredit card\b|\bbank\b/i.test(clean);
+        const isEmi = !isExchange && (/\bemi\b|\bno.?cost\b|x\s*\d{1,2}m/i.test(clean));
         const bankMatch = BANK_MATCHERS.find(b => b.re.test(clean));
-        const isCard = !isExchange && (bankMatch || /\b(credit|debit)\s*card\b|\bno.?cost\s*emi\b/i.test(clean));
+
+        // Prefer explicit "Save ₹X" amount when present (handles "Buy for ₹69,999 ... Save ₹2,000")
+        const saveM = clean.match(/save\s*(?:up\s*to|upto)?\s*(?:₹|INR|Rs\.?)?\s*([\d,]{2,7})/i);
+        const cbM = clean.match(/\+\s*(?:₹|INR|Rs\.?)?\s*([\d,]{2,7})\s*cashback/i);
         const flatM = clean.match(/(?:₹|INR|Rs\.?)\s*([\d,]{2,7})(?!\s*(?:\/mo|x\s*\d+m))/i);
         const pctM = clean.match(/(\d{1,2}(?:\.\d)?)\s*%/i);
         const tenM = clean.match(/\b(3|6|9|12|18|24)\s*(?:m|mo|months?)\b/i);
-        const amount = flatM ? parseFloat(flatM[1].replace(/,/g, "")) : (pctM ? parseFloat(pctM[1]) : 0);
-        const discountType = flatM ? "flat" : (pctM ? "pct" : "none");
+
+        let amount = 0;
+        let discountType = "none";
+        if (saveM) {
+          amount = parseFloat(saveM[1].replace(/,/g, ""));
+          discountType = "flat";
+        } else if (cbM) {
+          amount = parseFloat(cbM[1].replace(/,/g, ""));
+          discountType = "flat";
+        } else if (flatM && !/buy for\s*₹/i.test(clean)) {
+          amount = parseFloat(flatM[1].replace(/,/g, ""));
+          discountType = "flat";
+        } else if (pctM) {
+          amount = parseFloat(pctM[1]);
+          discountType = "pct";
+        }
+
+        const group = isExchange ? "exchange" : (isEmi ? "emi" : "non_emi");
+        const isCashback = /cashback/i.test(clean);
+        const category = isExchange
+          ? "Exchange"
+          : (isEmi
+              ? (/no.?cost/i.test(clean) ? "No-Cost EMI" : "Standard EMI")
+              : (isCashback ? "Cashback" : "Instant Discount"));
+
         return {
-          group: isCard ? "card" : "non_card",
-          bank: isExchange ? "Exchange Offer" : (isAmazonPay ? "Amazon Pay" : (bankMatch ? bankMatch.label : "Card Offer")),
+          group,
+          bank: isExchange ? "Exchange Offer" : (bankMatch ? bankMatch.label : "Card Offer"),
           presetKey: bankMatch ? bankMatch.key : "custom",
-          category: isExchange ? "Exchange" : (isAmazonPay ? "Amazon Pay" : (/no.?cost/i.test(clean) ? "No-Cost EMI" : (/cashback/i.test(clean) ? "Cashback" : "Instant Discount"))),
-          title: clean.replace(/\s*(?:see plans|see all offers|buy for ₹[\d,]+).*$/i, "").slice(0, 72).trim(),
+          category,
+          title: clean.replace(/\s*(?:see plans|see all offers).*$/i, "").slice(0, 72).trim(),
           amount,
           discountType,
           tenure: tenM ? parseInt(tenM[1], 10) : null,
           isNoCost: /no.?cost/i.test(clean)
         };
       }
-      const group = item.group || (item.category === "Exchange" || item.category === "Amazon Pay" ? "non_card" : "card");
+
+      let group = item.group;
+      if (!group) {
+        if (item.category === "Exchange") group = "exchange";
+        else if (item.tenure || item.isNoCost || /emi/i.test(item.category || "")) group = "emi";
+        else group = "non_emi";
+      }
+
       return {
         group,
-        bank: item.bank || (group === "card" ? "Card Offer" : "Non-Card Offer"),
+        bank: item.bank || (group === "exchange" ? "Exchange Offer" : "Card Offer"),
         presetKey: item.presetKey || "custom",
-        category: item.category || (item.isNoCost ? "No-Cost EMI" : "Instant Discount"),
+        category: item.category || (group === "emi" ? "No-Cost EMI" : (group === "exchange" ? "Exchange" : "Instant Discount")),
         title: (item.title || "Offer").replace(/\s+/g, " ").trim().slice(0, 72),
         amount: Number(item.amount) || 0,
         discountType: item.discountType || (Number(item.amount) > 0 ? "flat" : "none"),
@@ -966,9 +1003,16 @@
 
     function formatBenefit(o) {
       if (o.amount > 0) {
-        return o.discountType === "pct" ? `${o.amount}% off` : `Save ${fmt(o.amount)}`;
+        const prefix = o.category === "Cashback" ? "Cashback " : "Save ";
+        return o.discountType === "pct" ? `${o.amount}% off` : `${prefix}${fmt(o.amount)}`;
       }
       return o.category;
+    }
+
+    function groupLabel(g) {
+      if (g === "emi") return "EMI Offer";
+      if (g === "non_emi") return "Non-EMI Offer";
+      return "Exchange";
     }
 
     function getFilteredOffers() {
@@ -986,25 +1030,28 @@
       panel.classList.add("show");
 
       const filtered = getFilteredOffers();
-      const cardCount = loadedOffers.filter(o => o.group === "card").length;
-      const nonCardCount = loadedOffers.filter(o => o.group === "non_card").length;
+      const emiCount = loadedOffers.filter(o => o.group === "emi").length;
+      const nonEmiCount = loadedOffers.filter(o => o.group === "non_emi").length;
+      const exchCount = loadedOffers.filter(o => o.group === "exchange").length;
 
       $("offerFilterTabs").querySelectorAll(".filter-tab").forEach(btn => {
         const f = btn.dataset.filter;
         btn.classList.toggle("active", f === activeFilter);
         if (f === "all") btn.textContent = `All (${loadedOffers.length})`;
-        if (f === "card") btn.textContent = `Card Offers (${cardCount})`;
-        if (f === "non_card") btn.textContent = `Non-Card / Exchange (${nonCardCount})`;
+        if (f === "emi") btn.textContent = `EMI Offers (${emiCount})`;
+        if (f === "non_emi") btn.textContent = `Non-EMI Offers (${nonEmiCount})`;
+        if (f === "exchange") btn.textContent = `Exchange (${exchCount})`;
       });
 
       if (!filtered.length) {
         $("offersMenu").innerHTML = `<option value="">No offers in this category</option>`;
         $("offerGrid").innerHTML = `<div style="font-size:0.82rem;color:var(--muted);">No offers in this filter.</div>`;
+        $("offerMetaRow").innerHTML = "";
         return;
       }
 
       const selectedStillVisible = filtered.some(x => x.idx === activeOfferGlobalIdx);
-      const currentIdx = selectedStillVisible ? activeOfferGlobalIdx : filtered[0].idx;
+      const currentIdx = selectedStillVisible ? activeOfferGlobalIdx : (activeOfferGlobalIdx === -1 ? -1 : filtered[0].idx);
 
       $("offersMenu").innerHTML = filtered
         .map(({ o, idx }) => {
@@ -1015,7 +1062,7 @@
 
       $("offerGrid").innerHTML = filtered
         .map(({ o, idx }) => {
-          const tag = o.group === "card" ? (o.tenure ? `Card · ${o.tenure}m` : "Card") : o.category;
+          const tag = o.group === "emi" ? (o.tenure ? `EMI · ${o.tenure}m` : "EMI") : (o.group === "exchange" ? "Exchange" : "Non-EMI");
           return `
             <button type="button" class="offer-tile ${idx === currentIdx ? "active" : ""}" data-idx="${idx}">
               <div class="offer-tile-top">
@@ -1038,14 +1085,15 @@
         });
       });
 
-      renderOfferMeta(currentIdx);
+      renderOfferMeta(currentIdx >= 0 ? currentIdx : filtered[0].idx);
     }
 
     function renderOfferMeta(idx) {
       const o = loadedOffers[idx];
       if (!o) { $("offerMetaRow").innerHTML = ""; return; }
+      const badgeCls = o.group === "emi" ? "green" : (o.group === "non_emi" ? "blue" : "");
       const chips = [
-        `<span class="badge ${o.group === "card" ? "green" : "blue"}">${o.group === "card" ? "Card Offer" : "Non-Card Offer"}</span>`,
+        `<span class="badge ${badgeCls}">${groupLabel(o.group)}</span>`,
         `<span class="badge">${o.bank}</span>`,
         `<span class="badge">${o.category}</span>`,
         o.amount > 0 ? `<span class="badge">${formatBenefit(o)}</span>` : "",
@@ -1075,26 +1123,31 @@
       if (!o) return;
       activeOfferGlobalIdx = idx;
 
-      if (o.group === "card") {
+      if (o.group === "emi") {
         if (PRESETS[o.presetKey]) selectBankPreset(o.presetKey);
         if (o.tenure) $("tenure").value = o.tenure;
         if (o.amount > 0 && o.discountType !== "none") {
           $("emiDiscountToggle").checked = true;
           $("emiDiscount").value = o.amount;
           $("emiDiscountType").value = o.discountType;
+        } else {
+          $("emiDiscountToggle").checked = false;
+          $("emiDiscount").value = 0;
         }
-      } else {
-        // Non-card / Exchange / Amazon Pay routes to Cash/Upfront discount
+        showStatus(`Applied EMI offer: ${o.bank} (${formatBenefit(o)})`, "ok");
+      } else if (o.group === "non_emi") {
         if (o.amount > 0 && o.discountType !== "none") {
           $("cashDiscount").value = o.amount;
           $("cashDiscountType").value = o.discountType;
         }
+        showStatus(`Applied Non-EMI discount: ${o.bank} (${formatBenefit(o)}) to Cash Now.`, "ok");
+      } else {
+        showStatus(`Exchange offer (${formatBenefit(o)}) applies equally to Cash & EMI — compare without skewing one side.`, "info");
       }
 
       renderOffersView();
       syncVisibility();
       calculate();
-      showStatus(`Applied ${o.bank} (${formatBenefit(o)}) to calculator.`, "ok");
     }
 
     async function fetchOffers() {
@@ -1110,7 +1163,15 @@
 
       try {
         const res = await fetch(`${WORKER_URL}?url=${encodeURIComponent(target)}`);
-        const data = await res.json();
+        const rawText = await res.text();
+        let data;
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          showStatus(`Proxy returned non-JSON response (HTTP ${res.status}). Use Smart Paste below.`, "err");
+          $("smartPasteDetails").open = true;
+          return;
+        }
 
         if (data.blocked) {
           showStatus(data.error || "Amazon returned a CAPTCHA. Use Smart Paste below.", "err");
@@ -1132,12 +1193,13 @@
         activeOfferGlobalIdx = loadedOffers.length ? 0 : -1;
         renderOffersView();
 
-        const cardCount = loadedOffers.filter(o => o.group === "card").length;
-        if (isPartialFetch || cardCount === 0) {
-          showStatus(data.note || "Partial fetch: bank carousel masked. Filter offers or use Smart Paste.", "info");
+        const emiCount = loadedOffers.filter(o => o.group === "emi").length;
+        const nonEmiCount = loadedOffers.filter(o => o.group === "non_emi").length;
+        if (isPartialFetch || (emiCount === 0 && nonEmiCount === 0)) {
+          showStatus(data.note || "Partial fetch: bank offer tiles masked. Use Smart Paste below.", "info");
           $("smartPasteDetails").open = true;
         } else {
-          showStatus(`Fetched ${loadedOffers.length} offers (${cardCount} card, ${loadedOffers.length - cardCount} non-card).`, "ok");
+          showStatus(`Fetched ${emiCount} EMI and ${nonEmiCount} Non-EMI offers.`, "ok");
         }
         syncVisibility();
         calculate();
@@ -1161,9 +1223,17 @@
       activeOfferGlobalIdx = parsed.length ? 0 : -1;
       renderOffersView();
 
-      const firstCard = parsed.findIndex(o => o.group === "card" && o.amount > 0);
-      applyOfferByIndex(firstCard >= 0 ? firstCard : 0);
-      showStatus(`Parsed ${parsed.length} offer(s) into uniform tiles & dropdown.`, "ok");
+      const firstEmi = parsed.findIndex(o => o.group === "emi" && o.amount > 0);
+      const firstNonEmi = parsed.findIndex(o => o.group === "non_emi" && o.amount > 0);
+      if (firstEmi >= 0) applyOfferByIndex(firstEmi);
+      if (firstNonEmi >= 0) {
+        const o = parsed[firstNonEmi];
+        $("cashDiscount").value = o.amount;
+        $("cashDiscountType").value = o.discountType;
+      }
+      syncVisibility();
+      calculate();
+      showStatus(`Parsed ${parsed.length} offer(s) across EMI, Non-EMI & Exchange tabs.`, "ok");
     }
 
     function downloadCSV() {
@@ -1247,18 +1317,22 @@
       renderOffersView();
       syncVisibility();
       calculate();
-      showStatus("Cleared applied card & cash/exchange discounts.", "info");
+      showStatus("Cleared applied EMI & Non-EMI discounts.", "info");
     });
 
     $("parsePasteBtn").addEventListener("click", () => parseSmartText($("rawOfferText").value));
     $("sampleIphoneBtn").addEventListener("click", () => {
       const sample = [
         "Price: ₹71,999",
-        "ICICI Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
-        "Axis Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
-        "HDFC Bank Credit Card - 12m No Cost EMI",
-        "Exchange Your Old Phone - Save up to ₹16,150",
-        "Amazon Pay cashback - Save ₹2,159"
+        "Buy for ₹71,999 + ₹3,599 cashback Amazon Pay ICICI Bank Credit Card Save ₹3,599 as cashback",
+        "Buy for ₹69,949 SBI Credit Card Save ₹2,050",
+        "Buy for ₹69,999 ICICI Bank Credit Card Save ₹2,000",
+        "Buy for ₹69,999 Axis Bank Credit Card Save ₹2,000",
+        "₹11,500 x 6m No Cost · ₹68,999 ICICI Bank Credit Card Save ₹3,000",
+        "₹11,500 x 6m No Cost · ₹68,999 Axis Bank Credit Card Save ₹3,000",
+        "₹11,500 x 6m No Cost · ₹68,999 SBI Credit Card Save ₹3,000",
+        "₹24,000 x 3m No Cost · ₹71,999 Amazon Pay ICICI Bank Credit Card",
+        "Exchange Your Old Phone Save upto ₹31,000"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
@@ -1266,8 +1340,9 @@
     $("sampleLaptopBtn").addEventListener("click", () => {
       const sample = [
         "Price: ₹74,990",
-        "ICICI Bank Credit Card - Flat ₹5,000 Instant Discount, 9m No Cost EMI",
-        "Exchange old laptop - Save up to ₹12,000"
+        "Buy for ₹71,990 HDFC Bank Credit Card Save ₹3,000",
+        "₹11,665 x 6m No Cost · ₹69,990 ICICI Bank Credit Card Save ₹5,000",
+        "Exchange old laptop Save upto ₹12,000"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
