@@ -189,6 +189,36 @@
     .view-all-summary strong { color: var(--text); }
 
     /* Compact, crisp offer blocks (horizontal scroll on mobile, multi-col grid on desktop) */
+    .offers-two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+    @media (max-width: 720px) {
+      .offers-two-col { grid-template-columns: 1fr; }
+    }
+    .offers-col {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .offers-col-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .offers-col-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .offer-blocks-header {
       display: flex;
       align-items: center;
@@ -275,7 +305,9 @@
       font-weight: 700;
       color: var(--accent);
       user-select: none;
+      list-style: none;
     }
+    summary::-webkit-details-marker { display: none; }
 
     .grid-2 {
       display: grid;
@@ -528,25 +560,39 @@
       <div id="fetchStatus" class="status-banner"></div>
       <div id="fetchedTitle" style="font-size:0.9rem;font-weight:700;margin-top:8px;"></div>
 
-      <div class="view-all-bar">
+      <div class="view-all-bar" style="display:none;">
         <div class="view-all-summary" id="offerCountsText">No offers loaded yet. Fetch a link or use Smart Paste / Sample below.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:0.84rem;color:var(--text);">
-            <input type="checkbox" id="viewAllToggle" style="width:auto;" />
-            Optional: View All (Text Box)
-          </label>
+          <input type="checkbox" id="viewAllToggle" style="display:none;" />
           <button class="btn btn-secondary btn-sm" id="viewAllBtn" type="button">Open Text Box</button>
         </div>
       </div>
 
       <div id="offerBlocksSection" style="margin-top:12px;">
         <div class="offer-blocks-header"><span>Available Offers</span><span>Tap to assign</span></div>
-        <div class="offer-blocks-grid" id="offerBlocksGrid">
-          <div style="font-size:0.84rem;color:var(--muted);padding:6px 0;">No offer blocks yet. Parse or load a sample to see them here.</div>
+        <div class="offers-two-col">
+          <div class="offers-col">
+            <div class="offers-col-head"><span style="color:var(--cash);">Cash / Non-EMI</span><span id="cashColCount" style="color:var(--muted);">0</span></div>
+            <div class="offers-col-list" id="cashOffersGrid">
+              <div style="font-size:0.8rem;color:var(--muted);">No Cash offers yet.</div>
+            </div>
+          </div>
+          <div class="offers-col">
+            <div class="offers-col-head"><span style="color:var(--emi);">EMI Offers</span><span id="emiColCount" style="color:var(--muted);">0</span></div>
+            <div class="offers-col-list" id="emiOffersGrid">
+              <div style="font-size:0.8rem;color:var(--muted);">No EMI offers yet.</div>
+            </div>
+          </div>
+        </div>
+        <div id="exchangeOffersWrap" style="display:none;margin-top:10px;">
+          <div class="offers-col">
+            <div class="offers-col-head"><span style="color:var(--save);">Exchange (Both Bills)</span><span id="exchColCount" style="color:var(--muted);">0</span></div>
+            <div class="offer-blocks-grid" id="exchangeOffersGrid"></div>
+          </div>
         </div>
       </div>
 
-      <details id="smartPasteDetails" open>
+      <details id="smartPasteDetails">
         <summary>Smart Paste Offer Text (Fallback or quick testing)</summary>
         <div style="margin-top:10px;">
           <textarea id="rawOfferText" rows="5" placeholder="Paste Amazon 'Buy for ₹...' (Non-EMI), '₹11,500 x 6m No Cost' (EMI), and 'Exchange' lines here..."></textarea>
@@ -851,30 +897,49 @@
       $("verdictBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function renderOfferBlocks() {
-      const grid = $("offerBlocksGrid");
-      if (!loadedOffers.length) {
-        grid.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);padding:6px 0;">No offer blocks yet. Parse or load a sample to see them here.</div>`;
-        return;
-      }
-      grid.innerHTML = loadedOffers.map((o, idx) => {
-        const cls = o.group === "emi" ? "emi" : (o.group === "exchange" ? "exchange" : "non-emi");
-        const tag = o.group === "emi" ? (o.tenure ? `EMI · ${o.tenure}m` : "EMI") : (o.group === "exchange" ? "Exchange" : "Non-EMI");
-        const actionBtn = o.group === "exchange"
-          ? `<span style="font-size:0.74rem;color:var(--muted);">Applies to both bills</span>`
-          : `<button class="btn btn-secondary btn-sm" type="button" onclick="assignOfferFromBlock(${idx})">Use in ${o.group === "emi" ? "EMI Bill" : "Cash Bill"}</button>`;
-        return `
-          <div class="offer-block ${cls}">
-            <div class="offer-block-top">
-              <span>${o.bank}</span>
-              <span class="offer-block-tag">${tag}</span>
-            </div>
-            <div class="offer-block-benefit">${formatBenefit(o)}</div>
-            <div class="offer-block-desc">${o.title}</div>
-            <div class="offer-block-actions">${actionBtn}</div>
+    function buildOfferCardHtml(o, idx) {
+      const cls = o.group === "emi" ? "emi" : (o.group === "exchange" ? "exchange" : "non-emi");
+      const tag = o.group === "emi" ? (o.tenure ? `${o.tenure}m` : "EMI") : (o.group === "exchange" ? "Exchange" : "Cash");
+      const actionBtn = o.group === "exchange"
+        ? `<span style="font-size:0.74rem;color:var(--muted);">Applies to both bills</span>`
+        : `<button class="btn btn-secondary btn-sm" type="button" onclick="assignOfferFromBlock(${idx})">Use in ${o.group === "emi" ? "EMI Bill" : "Cash Bill"}</button>`;
+      return `
+        <div class="offer-block ${cls}">
+          <div class="offer-block-top">
+            <span>${o.bank}</span>
+            <span class="offer-block-tag">${tag}</span>
           </div>
-        `;
-      }).join("");
+          <div class="offer-block-benefit">${formatBenefit(o)}</div>
+          <div class="offer-block-desc">${o.title}</div>
+          <div class="offer-block-actions">${actionBtn}</div>
+        </div>
+      `;
+    }
+
+    function renderOfferBlocks() {
+      const cashItems = [];
+      const emiItems = [];
+      const exchItems = [];
+      loadedOffers.forEach((o, idx) => {
+        if (o.group === "emi") emiItems.push(buildOfferCardHtml(o, idx));
+        else if (o.group === "exchange") exchItems.push(buildOfferCardHtml(o, idx));
+        else cashItems.push(buildOfferCardHtml(o, idx));
+      });
+
+      $("cashColCount").textContent = String(cashItems.length);
+      $("emiColCount").textContent = String(emiItems.length);
+      $("exchColCount").textContent = String(exchItems.length);
+
+      $("cashOffersGrid").innerHTML = cashItems.length
+        ? cashItems.join("")
+        : `<div style="font-size:0.8rem;color:var(--muted);">No Cash offers yet.</div>`;
+
+      $("emiOffersGrid").innerHTML = emiItems.length
+        ? emiItems.join("")
+        : `<div style="font-size:0.8rem;color:var(--muted);">No EMI offers yet.</div>`;
+
+      $("exchangeOffersWrap").style.display = exchItems.length ? "block" : "none";
+      $("exchangeOffersGrid").innerHTML = exchItems.join("");
     }
 
     function populateDropdowns() {
