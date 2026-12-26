@@ -419,6 +419,51 @@
     .scenario-meta strong { color: var(--heading); }
     .scenario-meta span { color: var(--muted); display: block; font-size: 0.76rem; }
 
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) {
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+    .compare-slot {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .compare-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .compare-metric {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .compare-metric:last-child { border-bottom: none; }
+    .compare-winner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(16,185,129,0.35);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
     .chart-legend {
       display: flex;
       flex-wrap: wrap;
@@ -475,7 +520,9 @@
           <option value="">No offers loaded yet</option>
         </select>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn btn-sm" id="applyOfferBtn" type="button">Apply Selected Offer</button>
+          <button class="btn btn-sm" id="applyOfferBtn" type="button">Apply to Calculator</button>
+          <button class="btn btn-secondary btn-sm" id="setOfferABtn" type="button">Set as Offer A</button>
+          <button class="btn btn-secondary btn-sm" id="setOfferBBtn" type="button">Set as Offer B</button>
           <button class="btn btn-secondary btn-sm" id="clearOfferBtn" type="button">Clear</button>
         </div>
         <div id="offerMetaRow" class="offer-meta-row"></div>
@@ -601,6 +648,33 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Side-by-Side Offer A vs Offer B -->
+    <div class="card" id="compareCard">
+      <div class="card-title">
+        <span>Compare Two Offers (Offer A vs Offer B)</span>
+        <button class="btn btn-secondary btn-sm" id="swapOffersBtn" type="button">Swap A / B</button>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-slot">
+          <div class="compare-slot-head">
+            <span>Offer A</span>
+            <button class="btn btn-secondary btn-sm" id="useOfferACalcBtn" type="button">Load into Calc</button>
+          </div>
+          <select id="offerASelect"><option value="-1">Current Calculator Settings</option></select>
+          <div id="offerAMetrics" style="margin-top:8px;"></div>
+        </div>
+        <div class="compare-slot">
+          <div class="compare-slot-head">
+            <span>Offer B</span>
+            <button class="btn btn-secondary btn-sm" id="useOfferBCalcBtn" type="button">Load into Calc</button>
+          </div>
+          <select id="offerBSelect"><option value="-1">Current Calculator Settings</option></select>
+          <div id="offerBMetrics" style="margin-top:8px;"></div>
+        </div>
+      </div>
+      <div id="compareWinner" class="compare-winner">Select or fetch offers to compare Offer A vs Offer B side by side.</div>
     </div>
 
     <!-- Verdict -->
@@ -778,6 +852,128 @@
       } catch {}
     }
 
+
+    let offerAIdx = -1;
+    let offerBIdx = -1;
+
+    function computeOfferEffectiveCost(offerOrNull, baseState) {
+      const s = { ...baseState };
+      let label = "Current Calculator Settings";
+      if (offerOrNull) {
+        label = `${offerOrNull.bank} · ${formatBenefit(offerOrNull)}`;
+        if (offerOrNull.group === "emi") {
+          const p = PRESETS[offerOrNull.presetKey];
+          if (p) {
+            s.procFee = p.procFee;
+            s.procFeeType = p.procFeeType;
+            s.annualRate = p.annualRate;
+            s.gstInterest = p.gstInterest;
+            s.gstProc = p.gstProc;
+          }
+          if (offerOrNull.tenure) s.tenure = offerOrNull.tenure;
+          if (offerOrNull.amount > 0 && offerOrNull.discountType !== "none") {
+            s.emiDiscountToggle = true;
+            s.emiDiscount = offerOrNull.amount;
+            s.emiDiscountType = offerOrNull.discountType;
+          } else {
+            s.emiDiscountToggle = false;
+            s.emiDiscount = 0;
+          }
+        } else if (offerOrNull.group === "non_emi") {
+          s.emiDiscountToggle = false;
+          s.emiDiscount = 0;
+          if (offerOrNull.amount > 0 && offerOrNull.discountType !== "none") {
+            s.cashDiscount = offerOrNull.amount;
+            s.cashDiscountType = offerOrNull.discountType;
+          }
+        }
+      }
+
+      const base = Math.max(0, s.basePrice);
+      const cashDiscAmt = s.cashDiscountType === "pct" ? base * (s.cashDiscount / 100) : s.cashDiscount;
+      const cashNet = Math.max(0, base - cashDiscAmt);
+
+      const emiInstDiscAmt = s.emiDiscountToggle
+        ? (s.emiDiscountType === "pct" ? base * (s.emiDiscount / 100) : s.emiDiscount)
+        : 0;
+      const afterInstDisc = Math.max(0, base - emiInstDiscAmt);
+
+      const r = (s.annualRate / 100) / 12;
+      const n = s.tenure;
+      let principal = afterInstDisc;
+      let monthlyEmiBase = n > 0 ? afterInstDisc / n : 0;
+      if (r > 0 && n > 0 && afterInstDisc > 0) {
+        const factor = Math.pow(1 + r, n);
+        const emiPerUnit = (r * factor) / (factor - 1);
+        monthlyEmiBase = afterInstDisc / n;
+        principal = monthlyEmiBase / emiPerUnit;
+      }
+
+      const procFeeBase = s.procFeeType === "pct" ? principal * (s.procFee / 100) : s.procFee;
+      const procFeeGst = procFeeBase * (s.gstProc / 100);
+      const totalFees = procFeeBase + procFeeGst + s.otherFee;
+
+      let balance = principal;
+      let totalGstInt = 0;
+      const rm = (s.oppRate / 100) / 12;
+      let oppBalance = s.oppToggle ? afterInstDisc : 0;
+
+      for (let m = 1; m <= n; m++) {
+        const interest = r > 0 ? balance * r : 0;
+        const prinPart = Math.max(0, monthlyEmiBase - interest);
+        const gstInt = interest * (s.gstInterest / 100);
+        const outflow = monthlyEmiBase + gstInt + (m === 1 ? totalFees : 0);
+        balance = Math.max(0, balance - prinPart);
+        totalGstInt += gstInt;
+        if (s.oppToggle) oppBalance = oppBalance * (1 + rm) - outflow;
+      }
+
+      const totalEmiNominal = afterInstDisc + totalGstInt + totalFees;
+      const totalEmiEffective = totalEmiNominal - (s.oppToggle ? oppBalance : 0);
+      const isNonEmiOnly = offerOrNull && offerOrNull.group === "non_emi";
+      const effectiveCost = isNonEmiOnly ? cashNet : Math.min(cashNet, totalEmiEffective);
+      const mode = isNonEmiOnly ? "Cash / Non-EMI" : (totalEmiEffective <= cashNet ? "EMI" : "Cash Now");
+
+      return { label, cashNet, totalEmiEffective, effectiveCost, mode, tenure: n, monthlyEmiBase };
+    }
+
+    function renderComparisonSlots() {
+      const opts = [`<option value="-1">Current Calculator Settings</option>`].concat(
+        loadedOffers.map((o, idx) => {
+          const ten = o.tenure ? ` · ${o.tenure}m` : "";
+          return `<option value="${idx}">${groupLabel(o.group)}: ${o.bank} — ${formatBenefit(o)}${ten}</option>`;
+        })
+      ).join("");
+
+      $("offerASelect").innerHTML = opts;
+      $("offerBSelect").innerHTML = opts;
+      $("offerASelect").value = String(offerAIdx);
+      $("offerBSelect").value = String(offerBIdx);
+
+      const baseState = getState();
+      const resA = computeOfferEffectiveCost(offerAIdx >= 0 ? loadedOffers[offerAIdx] : null, baseState);
+      const resB = computeOfferEffectiveCost(offerBIdx >= 0 ? loadedOffers[offerBIdx] : null, baseState);
+
+      const renderMetrics = (res) => `
+        <div class="compare-metric"><span>Offer</span><strong>${res.label}</strong></div>
+        <div class="compare-metric"><span>Cash / Non-EMI Net</span><strong>${fmt(res.cashNet)}</strong></div>
+        <div class="compare-metric"><span>EMI Effective</span><strong>${fmt(res.totalEmiEffective)} (${res.tenure}m)</strong></div>
+        <div class="compare-metric"><span>Best Cost</span><strong>${fmt(res.effectiveCost)} · ${res.mode}</strong></div>
+      `;
+
+      $("offerAMetrics").innerHTML = renderMetrics(resA);
+      $("offerBMetrics").innerHTML = renderMetrics(resB);
+
+      const diff = resA.effectiveCost - resB.effectiveCost;
+      if (Math.abs(diff) < 1) {
+        $("compareWinner").textContent = "Tie: Offer A and Offer B have virtually the same effective cost.";
+      } else if (diff < 0) {
+        $("compareWinner").textContent = `Offer A wins by ${fmt(Math.abs(diff))} (${resA.label} vs ${resB.label})`;
+      } else {
+        $("compareWinner").textContent = `Offer B wins by ${fmt(diff)} (${resB.label} vs ${resA.label})`;
+      }
+    }
+
     function calculate() {
       const s = getState();
       const base = Math.max(0, s.basePrice);
@@ -889,6 +1085,7 @@
       ).join("");
 
       renderChart(cashNet, afterInstDisc, totalGstInt, totalFees, s.oppToggle ? Math.max(0, oppBenefit) : 0);
+      renderComparisonSlots();
       saveState();
     }
 
@@ -1191,7 +1388,10 @@
         loadedOffers = (data.offers || []).map(normalizeOffer).filter(Boolean);
         activeFilter = "all";
         activeOfferGlobalIdx = loadedOffers.length ? 0 : -1;
+        offerAIdx = loadedOffers.length ? 0 : -1;
+        offerBIdx = loadedOffers.length > 1 ? 1 : -1;
         renderOffersView();
+        renderComparisonSlots();
 
         const emiCount = loadedOffers.filter(o => o.group === "emi").length;
         const nonEmiCount = loadedOffers.filter(o => o.group === "non_emi").length;
@@ -1221,7 +1421,12 @@
       loadedOffers = parsed;
       activeFilter = "all";
       activeOfferGlobalIdx = parsed.length ? 0 : -1;
+      offerAIdx = parsed.findIndex(o => o.group === 'non_emi');
+      if (offerAIdx < 0) offerAIdx = parsed.length ? 0 : -1;
+      offerBIdx = parsed.findIndex(o => o.group === 'emi');
+      if (offerBIdx < 0 && parsed.length > 1) offerBIdx = 1;
       renderOffersView();
+      renderComparisonSlots();
 
       const firstEmi = parsed.findIndex(o => o.group === "emi" && o.amount > 0);
       const firstNonEmi = parsed.findIndex(o => o.group === "non_emi" && o.amount > 0);
@@ -1305,6 +1510,23 @@
         renderOffersView();
       }
     });
+
+    $("setOfferABtn").addEventListener("click", () => {
+      const idx = parseInt($("offersMenu").value, 10);
+      if (!Number.isNaN(idx)) { offerAIdx = idx; renderComparisonSlots(); showStatus("Assigned selected offer to Offer A.", "ok"); }
+    });
+    $("setOfferBBtn").addEventListener("click", () => {
+      const idx = parseInt($("offersMenu").value, 10);
+      if (!Number.isNaN(idx)) { offerBIdx = idx; renderComparisonSlots(); showStatus("Assigned selected offer to Offer B.", "ok"); }
+    });
+    $("offerASelect").addEventListener("change", e => { offerAIdx = parseInt(e.target.value, 10); renderComparisonSlots(); });
+    $("offerBSelect").addEventListener("change", e => { offerBIdx = parseInt(e.target.value, 10); renderComparisonSlots(); });
+    $("swapOffersBtn").addEventListener("click", () => {
+      const tmp = offerAIdx; offerAIdx = offerBIdx; offerBIdx = tmp; renderComparisonSlots();
+    });
+    $("useOfferACalcBtn").addEventListener("click", () => { if (offerAIdx >= 0) applyOfferByIndex(offerAIdx); });
+    $("useOfferBCalcBtn").addEventListener("click", () => { if (offerBIdx >= 0) applyOfferByIndex(offerBIdx); });
+
     $("applyOfferBtn").addEventListener("click", () => {
       const idx = parseInt($("offersMenu").value, 10);
       if (!Number.isNaN(idx)) applyOfferByIndex(idx);
