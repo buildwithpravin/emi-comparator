@@ -1,13 +1,11 @@
-
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>No-Cost EMI vs Cash Now Comparator</title>
   <style>
-    :root,
-    [data-theme="dark"] {
+    :root {
       --bg: #0f172a;
       --card: #1e293b;
       --card-2: #0b1220;
@@ -19,21 +17,17 @@
       --accent-soft: rgba(245, 158, 11, 0.14);
       --green: #10b981;
       --green-soft: rgba(16, 185, 129, 0.14);
-      --green-text: #6ee7b7;
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.14);
-      --red-text: #fca5a5;
       --blue: #3b82f6;
       --blue-soft: rgba(59, 130, 246, 0.14);
-      --blue-text: #93c5fd;
-      --switch-off: #475569;
       --radius: 14px;
     }
 
-    [data-theme="light"] {
-      --bg: #f1f5f9;
+    body.light-mode {
+      --bg: #f8fafc;
       --card: #ffffff;
-      --card-2: #f8fafc;
+      --card-2: #f1f5f9;
       --border: #cbd5e1;
       --text: #0f172a;
       --heading: #0f172a;
@@ -42,14 +36,10 @@
       --accent-soft: rgba(217, 119, 6, 0.12);
       --green: #059669;
       --green-soft: rgba(5, 150, 105, 0.12);
-      --green-text: #065f46;
       --red: #dc2626;
       --red-soft: rgba(220, 38, 38, 0.12);
-      --red-text: #991b1b;
       --blue: #2563eb;
       --blue-soft: rgba(37, 99, 235, 0.12);
-      --blue-text: #1e40af;
-      --switch-off: #94a3b8;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -60,21 +50,22 @@
       line-height: 1.5;
       padding: 16px;
       padding-bottom: 48px;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background 0.2s, color 0.2s;
     }
 
     .container { max-width: 1080px; margin: 0 auto; }
 
-    header {
+    .top-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 20px;
-      padding: 8px 4px;
-      flex-wrap: wrap;
+      justify-content: flex-end;
+      margin-bottom: 8px;
     }
-    .header-copy { text-align: left; }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 8px 0;
+    }
     header h1 {
       font-size: 1.6rem;
       font-weight: 800;
@@ -93,7 +84,6 @@
       border-radius: var(--radius);
       padding: 18px;
       margin-bottom: 16px;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
     .card-title {
       font-size: 1rem;
@@ -138,7 +128,7 @@
       padding: 10px 12px;
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.15s, background-color 0.2s ease, color 0.2s ease;
+      transition: border-color 0.15s;
     }
     input:focus, select:focus, textarea:focus {
       border-color: var(--accent);
@@ -173,7 +163,7 @@
       border: 1px solid var(--border);
     }
     .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
-    .btn-danger { background: var(--red-soft); color: var(--red-text); border: 1px solid rgba(239,68,68,0.35); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
 
     .presets {
       display: flex;
@@ -219,7 +209,7 @@
     .switch input { opacity: 0; width: 0; height: 0; }
     .slider {
       position: absolute; cursor: pointer; inset: 0;
-      background: var(--switch-off); border-radius: 999px; transition: 0.2s;
+      background: #64748b; border-radius: 999px; transition: 0.2s;
     }
     .slider::before {
       content: ""; position: absolute; height: 18px; width: 18px;
@@ -236,34 +226,40 @@
       display: none;
     }
     .status-banner.show { display: block; }
-    .status-ok { background: var(--green-soft); color: var(--green-text); border: 1px solid rgba(16,185,129,0.35); }
-    .status-err { background: var(--red-soft); color: var(--red-text); border: 1px solid rgba(239,68,68,0.35); }
-    .status-info { background: var(--blue-soft); color: var(--blue-text); border: 1px solid rgba(59,130,246,0.35); }
+    .status-ok { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16,185,129,0.35); }
+    .status-err { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+    .status-info { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(59,130,246,0.35); }
 
-    .offer-menu-box {
+    .offers-panel {
       margin-top: 12px;
       padding: 12px;
-      border-radius: 12px;
       background: var(--card-2);
       border: 1px solid var(--border);
+      border-radius: 12px;
+      display: none;
     }
-    .offer-meta {
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
+    .offers-panel.show { display: block; }
+
+    .offer-meta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+      margin-top: 8px;
     }
-    .offer-badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
+    .badge {
       font-size: 0.74rem;
       font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245,158,11,0.35);
+    }
+    .badge.green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(16,185,129,0.35);
     }
 
     .offer-pills {
@@ -273,7 +269,7 @@
       margin-top: 10px;
     }
     .pill {
-      background: var(--card-2);
+      background: var(--card);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 999px;
@@ -281,7 +277,7 @@
       font-size: 0.78rem;
       cursor: pointer;
     }
-    .pill:hover, .pill.selected { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .pill:hover, .pill.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 
     details {
       margin-top: 12px;
@@ -371,14 +367,13 @@
 </head>
 <body>
   <div class="container">
+    <div class="top-bar">
+      <button class="btn btn-secondary btn-sm" id="themeBtn" type="button">Light Mode</button>
+    </div>
+
     <header>
-      <div class="header-copy">
-        <h1>No-Cost EMI vs Cash Now</h1>
-        <p>Exact Indian credit card comparison with Instant EMI Discount, GST, Processing Fee &amp; TVM</p>
-      </div>
-      <button class="btn btn-secondary btn-sm" id="themeToggleBtn" type="button" aria-label="Toggle dark and light theme">
-        ☀️ Light Mode
-      </button>
+      <h1>No-Cost EMI vs Cash Now</h1>
+      <p>Exact Indian credit card comparison with Instant EMI Discount, GST, Processing Fee &amp; TVM</p>
     </header>
 
     <!-- Amazon Auto-Fetch Panel -->
@@ -394,34 +389,26 @@
       <div id="fetchStatus" class="status-banner"></div>
       <div id="fetchedTitle" style="font-size:0.84rem;font-weight:600;color:var(--heading);margin-top:8px;"></div>
 
-      <!-- Card & Offer Dropdown Menu -->
-      <div class="offer-menu-box">
-        <div class="grid-2" style="gap:10px;align-items:end;">
-          <div>
-            <label for="cardOfferSelect">Available Cards &amp; Offers Menu</label>
-            <select id="cardOfferSelect">
-              <option value="">No fetched card offer selected (manual mode)</option>
-            </select>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-secondary btn-sm" id="applySelectedOfferBtn" type="button">Apply Selected Offer</button>
-            <button class="btn btn-secondary btn-sm" id="clearOfferBtn" type="button">Clear</button>
-          </div>
+      <div id="offersPanel" class="offers-panel">
+        <label for="offersMenu">Available Cards &amp; Offers Menu</label>
+        <select id="offersMenu">
+          <option value="">No offers loaded yet</option>
+        </select>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <button class="btn btn-sm" id="applyOfferBtn" type="button">Apply Selected Offer</button>
+          <button class="btn btn-secondary btn-sm" id="clearOfferBtn" type="button">Clear</button>
         </div>
-        <div id="selectedOfferMeta" class="offer-meta">
-          <span>Fetch an Amazon link or parse offer text to populate card offers.</span>
-        </div>
+        <div id="offerMetaRow" class="offer-meta-row"></div>
+        <div id="offerPills" class="offer-pills"></div>
       </div>
 
-      <div id="offerPills" class="offer-pills"></div>
-
       <details id="smartPasteDetails">
-        <summary>Smart Paste Offer Text (Fallback if Amazon shows CAPTCHA)</summary>
+        <summary>Smart Paste Offer Text (Fallback if Amazon masks bank offers or shows CAPTCHA)</summary>
         <div style="margin-top:10px;">
-          <textarea id="rawOfferText" rows="4" placeholder="Paste price &amp; bank/EMI offer lines from Amazon here (one per line works best)..."></textarea>
+          <textarea id="rawOfferText" rows="4" placeholder="Paste price, bank card &amp; EMI lines from Amazon here (one offer per line)..."></textarea>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
             <button class="btn btn-sm" id="parsePasteBtn" type="button">Parse Offer Text</button>
-            <button class="btn btn-secondary btn-sm" id="samplePhoneBtn" type="button">Sample: Phone ₹49,999</button>
+            <button class="btn btn-secondary btn-sm" id="sampleIphoneBtn" type="button">Sample: iPhone 16 ₹71,999</button>
             <button class="btn btn-secondary btn-sm" id="sampleLaptopBtn" type="button">Sample: Laptop ₹74,990</button>
           </div>
         </div>
@@ -613,11 +600,10 @@
   </div>
 
   <script>
-    // Hardcoded Cloudflare Worker proxy URL — no need to paste it again
     const WORKER_URL = "https://amazon-emi-proxy.trelon.workers.dev";
     const STORAGE_KEY = "nc_emi_comparator_v4";
     const SCENARIOS_KEY = "nc_emi_scenarios_v4";
-    const THEME_KEY = "nc_emi_theme_v1";
+    const THEME_KEY = "nc_emi_theme_v4";
 
     const PRESETS = {
       hdfc:   { procFee: 299, procFeeType: "flat", annualRate: 16,    gstInterest: 18, gstProc: 18 },
@@ -627,164 +613,27 @@
       custom: null
     };
 
+    const BANK_MATCHERS = [
+      { key: "hdfc", label: "HDFC Bank", re: /\bhdfc\b/i },
+      { key: "icici", label: "ICICI Bank", re: /\bicici\b/i },
+      { key: "sbi", label: "SBI Card", re: /\bsbi\b/i },
+      { key: "axis", label: "Axis Bank", re: /\baxis\b/i },
+      { key: "kotak", label: "Kotak Bank", re: /\bkotak\b/i },
+      { key: "amex", label: "Amex", re: /\bamex|american express\b/i },
+    ];
+
     const $ = id => document.getElementById(id);
     const fmt = n => "₹" + Math.round(n).toLocaleString("en-IN");
     const fmt2 = n => "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     let lastSchedule = [];
-    let currentOffers = [];
+    let loadedOffers = [];
 
-    function applyTheme(theme) {
-      const next = theme === "light" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      $("themeToggleBtn").textContent = next === "light" ? "🌙 Dark Mode" : "☀️ Light Mode";
-      try { localStorage.setItem(THEME_KEY, next); } catch {}
-    }
-
-    function detectBankPreset(text) {
-      const t = text.toLowerCase();
-      if (t.includes("hdfc")) return "hdfc";
-      if (t.includes("icici")) return "icici";
-      if (t.includes("sbi")) return "sbi";
-      if (t.includes("axis")) return "axis";
-      return null;
-    }
-
-    function parseOfferEntry(raw, index = 0) {
-      const text = (typeof raw === "string" ? raw : (raw.title || raw.text || raw.label || "")).trim();
-      const bank = (typeof raw === "object" && raw.bank) ? raw.bank : (
-        /hdfc/i.test(text) ? "HDFC Bank" :
-        /icici/i.test(text) ? "ICICI Bank" :
-        /sbi/i.test(text) ? "SBI Card" :
-        /axis/i.test(text) ? "Axis Bank" :
-        /amex|american express/i.test(text) ? "Amex" :
-        /kotak/i.test(text) ? "Kotak Bank" :
-        /amazon pay/i.test(text) ? "Amazon Pay" : "Card Offer"
-      );
-
-      let discountType = (typeof raw === "object" && raw.discountType) || "flat";
-      let discountValue = (typeof raw === "object" && Number.isFinite(raw.discountValue)) ? raw.discountValue : 0;
-
-      if (!discountValue) {
-        const flatMatch = text.match(/(?:₹|INR|Rs\.?)\s*([\d,]+(?:\.\d+)?)/i);
-        const pctMatch = text.match(/(\d+(?:\.\d+)?)\s*%\s*(?:instant|off|discount|cashback)/i);
-        if (flatMatch) {
-          discountType = "flat";
-          discountValue = parseFloat(flatMatch[1].replace(/,/g, ""));
-        } else if (pctMatch) {
-          discountType = "pct";
-          discountValue = parseFloat(pctMatch[1]);
-        }
-      }
-
-      const tenureMatch = text.match(/\b(3|6|9|12|18|24)\s*(?:month|mo|m)\b/i);
-      const tenure = (typeof raw === "object" && raw.tenure) ? Number(raw.tenure) : (tenureMatch ? parseInt(tenureMatch[1], 10) : null);
-      const isNoCost = /no\s*-?\s*cost\s*emi/i.test(text);
-      const isCashOnly = /(?:non-?emi|pay\s*in\s*full|cash\s*discount)/i.test(text) && !/emi/i.test(text);
-      const preset = detectBankPreset(bank + " " + text);
-
-      return {
-        id: `offer-${index}`,
-        label: text || `${bank} Offer`,
-        bank,
-        discountType,
-        discountValue,
-        tenure,
-        isNoCost,
-        isCashOnly,
-        preset
-      };
-    }
-
-    function populateCardMenu(offers, selectedId = "") {
-      currentOffers = offers;
-      const sel = $("cardOfferSelect");
-      sel.innerHTML = `<option value="">No fetched card offer selected (manual mode)</option>` +
-        offers.map(o => {
-          const discLabel = o.discountValue > 0
-            ? (o.discountType === "pct" ? `${o.discountValue}% off` : `${fmt(o.discountValue)} off`)
-            : "Info";
-          const tenLabel = o.tenure ? ` · ${o.tenure}m` : "";
-          return `<option value="${o.id}">${o.bank}: ${o.label} (${discLabel}${tenLabel})</option>`;
-        }).join("");
-
-      if (selectedId && offers.some(o => o.id === selectedId)) {
-        sel.value = selectedId;
-      }
-
-      $("offerPills").innerHTML = offers.map(o =>
-        `<button type="button" class="pill ${o.id === sel.value ? "selected" : ""}" data-id="${o.id}">${o.bank}: ${o.label}</button>`
-      ).join("");
-
-      $("offerPills").querySelectorAll(".pill").forEach(btn => {
-        btn.addEventListener("click", () => {
-          sel.value = btn.dataset.id;
-          applySelectedOffer();
-        });
-      });
-
-      updateSelectedOfferMeta();
-    }
-
-    function updateSelectedOfferMeta() {
-      const id = $("cardOfferSelect").value;
-      const offer = currentOffers.find(o => o.id === id);
-      if (!offer) {
-        $("selectedOfferMeta").innerHTML = `<span>${currentOffers.length ? "Select a card offer from the dropdown to apply its discount." : "Fetch an Amazon link or parse offer text to populate card offers."}</span>`;
-        return;
-      }
-      const parts = [
-        `<span class="offer-badge">${offer.bank}</span>`,
-        offer.discountValue > 0 ? `Discount: <strong>${offer.discountType === "pct" ? offer.discountValue + "%" : fmt(offer.discountValue)}</strong>` : "No numeric discount detected",
-        offer.tenure ? `Tenure: <strong>${offer.tenure} mo</strong>` : null,
-        offer.isNoCost ? `<span class="offer-badge">No-Cost EMI</span>` : null,
-        offer.preset ? `Preset: <strong>${offer.preset.toUpperCase()}</strong>` : null
-      ].filter(Boolean);
-      $("selectedOfferMeta").innerHTML = parts.join(" · ");
-    }
-
-    function applyPreset(presetKey) {
-      $("presetBar").querySelectorAll(".preset-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.preset === presetKey);
-      });
-      const p = PRESETS[presetKey];
-      if (p) {
-        $("procFee").value = p.procFee;
-        $("procFeeType").value = p.procFeeType;
-        $("annualRate").value = p.annualRate;
-        $("gstInterest").value = p.gstInterest;
-        $("gstProc").value = p.gstProc;
-      }
-    }
-
-    function applySelectedOffer() {
-      const id = $("cardOfferSelect").value;
-      const offer = currentOffers.find(o => o.id === id);
-      updateSelectedOfferMeta();
-      $("offerPills").querySelectorAll(".pill").forEach(p => p.classList.toggle("selected", p.dataset.id === id));
-
-      if (!offer) return;
-
-      if (offer.preset) {
-        applyPreset(offer.preset);
-      }
-      if (offer.tenure) {
-        $("tenure").value = offer.tenure;
-      }
-      if (offer.discountValue > 0) {
-        if (offer.isCashOnly) {
-          $("cashDiscount").value = offer.discountValue;
-          $("cashDiscountType").value = offer.discountType;
-        } else {
-          $("emiDiscountToggle").checked = true;
-          $("emiDiscount").value = offer.discountValue;
-          $("emiDiscountType").value = offer.discountType;
-        }
-      }
-
-      syncVisibility();
-      calculate();
-      showStatus(`Applied ${offer.bank} offer to calculator.`, "ok");
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      $("themeBtn").textContent = isLight ? "Dark Mode" : "Light Mode";
+      try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch {}
     }
 
     function getState() {
@@ -891,10 +740,7 @@
         totalInterest += interest;
         totalGstInt += gstInt;
 
-        if (s.oppToggle) {
-          oppBalance = oppBalance * (1 + rm) - outflow;
-        }
-
+        if (s.oppToggle) oppBalance = oppBalance * (1 + rm) - outflow;
         schedule.push({ month: m, opening, prinPart, interest, gstInt, outflow });
       }
 
@@ -995,14 +841,133 @@
       el.textContent = msg;
     }
 
+    function normalizeOffer(item) {
+      if (typeof item === "string") {
+        const bankMatch = BANK_MATCHERS.find(b => b.re.test(item));
+        const flatM = item.match(/(?:₹|INR|Rs\.?)\s*([\d,]{2,7})/i);
+        const pctM = item.match(/(\d{1,2}(?:\.\d)?)\s*%/i);
+        const tenM = item.match(/\b(3|6|9|12|18|24)\s*(?:m|mo|months?)\b/i);
+        const amount = flatM ? parseFloat(flatM[1].replace(/,/g, "")) : (pctM ? parseFloat(pctM[1]) : 0);
+        const discountType = flatM ? "flat" : (pctM ? "pct" : "none");
+        return {
+          bank: bankMatch ? bankMatch.label : "Card Offer",
+          presetKey: bankMatch ? bankMatch.key : "custom",
+          category: /no.?cost/i.test(item) ? "No-Cost EMI" : (/cashback/i.test(item) ? "Cashback" : "Instant Discount"),
+          title: item.trim(),
+          amount,
+          discountType,
+          tenure: tenM ? parseInt(tenM[1], 10) : null,
+          isNoCost: /no.?cost/i.test(item)
+        };
+      }
+      return {
+        bank: item.bank || "Card Offer",
+        presetKey: item.presetKey || "custom",
+        category: item.category || (item.isNoCost ? "No-Cost EMI" : "Instant Discount"),
+        title: item.title || "Offer",
+        amount: Number(item.amount) || 0,
+        discountType: item.discountType || (Number(item.amount) > 0 ? "flat" : "none"),
+        tenure: item.tenure || null,
+        isNoCost: !!item.isNoCost
+      };
+    }
+
+    function formatOfferOption(o, idx) {
+      const amt = o.discountType === "flat" && o.amount > 0
+        ? `Save ${fmt(o.amount)}`
+        : (o.discountType === "pct" && o.amount > 0 ? `${o.amount}% off` : "Info");
+      const ten = o.tenure ? ` · ${o.tenure}m` : "";
+      return `#${idx + 1} ${o.bank} · ${o.category} · ${amt}${ten}`;
+    }
+
+    function renderOffersMenu(offers, isPartial = false) {
+      loadedOffers = (offers || []).map(normalizeOffer);
+      const panel = $("offersPanel");
+      if (!loadedOffers.length) {
+        panel.classList.remove("show");
+        return;
+      }
+      panel.classList.add("show");
+
+      $("offersMenu").innerHTML = loadedOffers
+        .map((o, i) => `<option value="${i}">${formatOfferOption(o, i)} — ${o.title.slice(0, 60)}</option>`)
+        .join("");
+
+      $("offerPills").innerHTML = loadedOffers
+        .map((o, i) => `<button type="button" class="pill" data-idx="${i}">${o.bank}: ${o.amount > 0 ? (o.discountType === "pct" ? o.amount + "% off" : fmt(o.amount)) : o.category}</button>`)
+        .join("");
+
+      $("offerPills").querySelectorAll(".pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          $("offersMenu").value = String(idx);
+          applyOfferByIndex(idx);
+        });
+      });
+
+      renderOfferMeta(0, isPartial);
+    }
+
+    function renderOfferMeta(idx, isPartial = false) {
+      const o = loadedOffers[idx];
+      if (!o) { $("offerMetaRow").innerHTML = ""; return; }
+      const chips = [
+        `<span class="badge">${o.bank}</span>`,
+        `<span class="badge green">${o.category}</span>`,
+        o.amount > 0 ? `<span class="badge">${o.discountType === "pct" ? o.amount + "% discount" : fmt(o.amount) + " discount"}</span>` : `<span class="badge">No numeric discount</span>`,
+        o.tenure ? `<span class="badge">${o.tenure} months</span>` : "",
+        isPartial ? `<span class="badge" style="background:var(--red-soft);color:var(--red);border-color:rgba(239,68,68,0.35);">Partial fetch</span>` : ""
+      ].filter(Boolean);
+      $("offerMetaRow").innerHTML = chips.join("");
+    }
+
+    function selectBankPreset(key) {
+      const btn = $("presetBar").querySelector(`[data-preset="${key}"]`) || $("presetBar").querySelector('[data-preset="custom"]');
+      if (!btn) return;
+      $("presetBar").querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const p = PRESETS[key];
+      if (p) {
+        $("procFee").value = p.procFee;
+        $("procFeeType").value = p.procFeeType;
+        $("annualRate").value = p.annualRate;
+        $("gstInterest").value = p.gstInterest;
+        $("gstProc").value = p.gstProc;
+      }
+    }
+
+    function applyOfferByIndex(idx) {
+      const o = loadedOffers[idx];
+      if (!o) return;
+
+      $("offerPills").querySelectorAll(".pill").forEach((b, i) => b.classList.toggle("active", i === idx));
+      renderOfferMeta(idx);
+
+      if (PRESETS[o.presetKey]) {
+        selectBankPreset(o.presetKey);
+      }
+      if (o.tenure) {
+        $("tenure").value = o.tenure;
+      }
+      if (o.amount > 0 && o.discountType !== "none") {
+        $("emiDiscountToggle").checked = true;
+        $("emiDiscount").value = o.amount;
+        $("emiDiscountType").value = o.discountType;
+      }
+      syncVisibility();
+      calculate();
+      showStatus(`Applied ${o.bank} (${o.category}) to calculator.`, "ok");
+    }
+
     async function fetchOffers() {
       const target = $("amazonUrl").value.trim();
-      if (!target || !target.includes("amazon.in")) {
+      if (!target || !/amazon\.in/i.test(target)) {
         showStatus("Please paste a valid amazon.in product URL.", "err");
         return;
       }
-      showStatus("Fetching price, cards & offers from Amazon...", "info");
+      showStatus("Fetching price & offers from Amazon...", "info");
       $("fetchedTitle").textContent = "";
+      $("offersPanel").classList.remove("show");
       $("fetchBtn").disabled = true;
 
       try {
@@ -1023,24 +988,22 @@
         if (data.title) $("fetchedTitle").textContent = data.title;
         if (data.price > 0) $("basePrice").value = data.price;
 
-        const rawOffers = Array.isArray(data.cardOffers) && data.cardOffers.length
-          ? data.cardOffers
-          : (Array.isArray(data.offers) ? data.offers : []);
+        renderOffersMenu(data.offers || [], !!data.partial);
 
-        const parsedOffers = rawOffers.map((item, idx) => parseOfferEntry(item, idx));
-        populateCardMenu(parsedOffers, parsedOffers[0]?.id || "");
-
-        if (data.instantDiscount > 0) {
-          $("emiDiscountToggle").checked = true;
-          $("emiDiscount").value = data.instantDiscount;
-          $("emiDiscountType").value = "flat";
-          syncVisibility();
-        } else if (parsedOffers[0]?.discountValue > 0) {
-          applySelectedOffer();
+        const bankOffersCount = (data.offers || []).filter(o => o.bank && o.bank !== "Card Offer").length;
+        if (data.partial || bankOffersCount === 0) {
+          showStatus(data.note || "Partial fetch: Amazon masked bank cards. Pick from menu or use Smart Paste.", "info");
+          $("smartPasteDetails").open = true;
+        } else {
+          if (data.instantDiscount > 0) {
+            $("emiDiscountToggle").checked = true;
+            $("emiDiscount").value = data.instantDiscount;
+            $("emiDiscountType").value = "flat";
+          }
+          showStatus(`Fetched ${data.offers.length} offers. Choose a card from the menu.`, "ok");
         }
-
+        syncVisibility();
         calculate();
-        showStatus(`Fetched ${parsedOffers.length} card offer(s) and updated calculator!`, "ok");
       } catch (e) {
         showStatus("Network error while contacting proxy. Use Smart Paste below.", "err");
         $("smartPasteDetails").open = true;
@@ -1053,30 +1016,13 @@
       const priceM = text.match(/(?:₹|INR|Rs\.?)\s*([\d,]{4,})/i);
       if (priceM) $("basePrice").value = parseFloat(priceM[1].replace(/,/g, ""));
 
-      const lines = text
-        .split(/\r?\n|•|·|\|(?!\s*₹)/)
-        .map(l => l.trim())
-        .filter(l => l.length > 6);
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = lines.length ? lines.map(normalizeOffer) : [normalizeOffer(text)];
+      renderOffersMenu(parsed, false);
 
-      const parsedOffers = lines.map((line, idx) => parseOfferEntry(line, idx));
-      if (parsedOffers.length) {
-        populateCardMenu(parsedOffers, parsedOffers[0].id);
-        applySelectedOffer();
-      } else {
-        const discM = text.match(/(?:discount|off)[^\d]{0,18}(?:₹|INR|Rs\.?)?\s*([\d,]+)/i) ||
-                      text.match(/(?:₹|INR|Rs\.?)\s*([\d,]+)\s*(?:instant|off|discount)/i);
-        const tenureM = text.match(/\b(3|6|9|12|18|24)\s*(?:month|mo)/i);
-        if (discM) {
-          $("emiDiscountToggle").checked = true;
-          $("emiDiscount").value = parseFloat(discM[1].replace(/,/g, ""));
-          $("emiDiscountType").value = "flat";
-        }
-        if (tenureM) $("tenure").value = parseInt(tenureM[1], 10);
-        syncVisibility();
-        calculate();
-      }
-
-      showStatus(`Parsed ${parsedOffers.length || 1} offer entry into the card menu.`, "ok");
+      const firstWithDisc = parsed.findIndex(o => o.amount > 0);
+      applyOfferByIndex(firstWithDisc >= 0 ? firstWithDisc : 0);
+      showStatus(`Parsed ${parsed.length} offer line(s) into the dropdown menu.`, "ok");
     }
 
     function downloadCSV() {
@@ -1128,39 +1074,38 @@
       } catch {}
     };
 
-    // Theme toggle
-    $("themeToggleBtn").addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme") || "dark";
-      applyTheme(current === "dark" ? "light" : "dark");
+    $("themeBtn").addEventListener("click", () => {
+      applyTheme(document.body.classList.contains("light-mode") ? "dark" : "light");
+      calculate();
     });
 
-    // Offer dropdown actions
-    $("cardOfferSelect").addEventListener("change", applySelectedOffer);
-    $("applySelectedOfferBtn").addEventListener("click", applySelectedOffer);
-    $("clearOfferBtn").addEventListener("click", () => {
-      $("cardOfferSelect").value = "";
-      updateSelectedOfferMeta();
-      $("offerPills").querySelectorAll(".pill").forEach(p => p.classList.remove("selected"));
-    });
-
-    // Fetch & Smart Paste
     $("fetchBtn").addEventListener("click", fetchOffers);
+    $("offersMenu").addEventListener("change", e => renderOfferMeta(parseInt(e.target.value, 10)));
+    $("applyOfferBtn").addEventListener("click", () => applyOfferByIndex(parseInt($("offersMenu").value, 10)));
+    $("clearOfferBtn").addEventListener("click", () => {
+      $("emiDiscountToggle").checked = false;
+      $("emiDiscount").value = 0;
+      $("offerPills").querySelectorAll(".pill").forEach(b => b.classList.remove("active"));
+      syncVisibility();
+      calculate();
+      showStatus("Cleared applied offer discount.", "info");
+    });
+
     $("parsePasteBtn").addEventListener("click", () => parseSmartText($("rawOfferText").value));
-    $("samplePhoneBtn").addEventListener("click", () => {
+    $("sampleIphoneBtn").addEventListener("click", () => {
       const sample = [
-        "Smartphone Price: ₹49,999",
-        "HDFC Bank Credit Card: Flat ₹3,000 Instant Discount on 6 month No-Cost EMI",
-        "ICICI Bank Credit Card: ₹2,250 Instant Discount on 9 month EMI",
-        "SBI Card: 5% Cashback up to ₹2,500 on non-EMI purchase"
+        "Price: ₹71,999",
+        "ICICI Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
+        "Axis Bank Credit Card - Save ₹3,000, 6m No Cost EMI",
+        "HDFC Bank Credit Card - 12m No Cost EMI"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
     });
     $("sampleLaptopBtn").addEventListener("click", () => {
       const sample = [
-        "Laptop Price: ₹74,990",
-        "ICICI Bank Credit Card: Flat ₹5,000 Instant Discount on 9 month No-Cost EMI",
-        "Axis Bank Credit Card: ₹4,000 Instant Discount on 6 month EMI"
+        "Price: ₹74,990",
+        "ICICI Bank Credit Card - Flat ₹5,000 Instant Discount, 9m No Cost EMI"
       ].join("\n");
       $("rawOfferText").value = sample;
       parseSmartText(sample);
@@ -1168,13 +1113,13 @@
 
     $("presetBar").querySelectorAll(".preset-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        applyPreset(btn.dataset.preset);
+        selectBankPreset(btn.dataset.preset);
         calculate();
       });
     });
 
     document.querySelectorAll("input, select").forEach(el => {
-      if (["amazonUrl", "rawOfferText", "cardOfferSelect"].includes(el.id)) return;
+      if (["amazonUrl", "rawOfferText", "offersMenu"].includes(el.id)) return;
       el.addEventListener("input", () => { syncVisibility(); calculate(); });
       el.addEventListener("change", () => { syncVisibility(); calculate(); });
     });
@@ -1193,12 +1138,7 @@
       location.reload();
     });
 
-    // Init
-    try {
-      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
-    } catch {
-      applyTheme("dark");
-    }
+    try { applyTheme(localStorage.getItem(THEME_KEY) || "dark"); } catch { applyTheme("dark"); }
     loadState();
     syncVisibility();
     calculate();
