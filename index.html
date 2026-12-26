@@ -178,6 +178,61 @@
     .status-err { background: var(--fee-bg); color: var(--fee-color); border: 1px solid var(--fee-border); }
     .status-info { background: var(--cash-bg); color: var(--cash-color); border: 1px solid var(--cash-border); }
 
+
+    .offer-blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .offer-block {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .offer-block.non-emi { border-left-color: var(--cash-color); background: var(--cash-bg); }
+    .offer-block.emi { border-left-color: var(--emi-color); background: var(--emi-bg); }
+    .offer-block.exchange { border-left-color: var(--save-color); background: var(--save-bg); }
+    .offer-block-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+    .offer-block-tag {
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .offer-block-benefit {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .offer-block-desc {
+      color: var(--muted);
+      font-size: 0.79rem;
+      line-height: 1.35;
+    }
+    .offer-block-actions {
+      margin-top: 4px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .view-all-bar {
       display: flex;
       align-items: center;
@@ -372,6 +427,51 @@
       border-radius: 999px;
       transition: width 0.25s ease;
     }
+
+    .amt-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.88em;
+    }
+    .amt-chip.cash { background: var(--cash-bg); color: var(--cash-color); border: 1px solid var(--cash-border); }
+    .amt-chip.emi { background: var(--emi-bg); color: var(--emi-color); border: 1px solid var(--emi-border); }
+    .amt-chip.save { background: var(--save-bg); color: var(--save-color); border: 1px solid var(--save-border); }
+    .amt-chip.fee { background: var(--fee-bg); color: var(--fee-color); border: 1px solid var(--fee-border); }
+
+    .conclusion-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    @media (max-width: 640px) {
+      .conclusion-kpis { grid-template-columns: 1fr; }
+    }
+    .kpi-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    .stack-bar {
+      display: flex;
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 6px;
+    }
+    .stack-prod { background: var(--accent); }
+    .stack-fee { background: var(--fee-color); }
+    .stack-disc { background: var(--save-color); }
+
     .conclusion-box {
       background: var(--surface-2);
       border-left: 4px solid var(--accent);
@@ -383,11 +483,38 @@
     .conclusion-box ul { margin-top: 8px; padding-left: 18px; }
     .conclusion-box li { margin-bottom: 4px; }
 
-    .table-wrap { overflow-x: auto; max-height: 320px; overflow-y: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
-    th, td { text-align: right; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-    th:first-child, td:first-child { text-align: left; }
-    th { color: var(--muted); font-weight: 700; font-size: 0.8rem; background: var(--surface-2); position: sticky; top: 0; }
+    .table-wrap { width: 100%; overflow: visible; }
+    table.emi-stmt-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.emi-stmt-table th,
+    table.emi-stmt-table td {
+      text-align: right;
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    table.emi-stmt-table th:first-child,
+    table.emi-stmt-table td:first-child {
+      text-align: left;
+      width: 11%;
+    }
+    table.emi-stmt-table th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.69rem;
+      background: var(--surface-2);
+    }
+    @media (max-width: 640px) {
+      table.emi-stmt-table { font-size: 0.65rem; }
+      table.emi-stmt-table th, table.emi-stmt-table td { padding: 4px 2px; }
+    }
 
     /* View All Modal / Text Dialog */
     .modal-backdrop {
@@ -475,7 +602,20 @@
 
       <div class="view-all-bar">
         <div class="view-all-summary" id="offerCountsText">No offers loaded yet. Fetch a link or use Smart Paste / Sample below.</div>
-        <button class="btn btn-secondary btn-sm" id="viewAllBtn" type="button">View All Offers (Text)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;font-size:0.84rem;color:var(--text);">
+            <input type="checkbox" id="viewAllToggle" style="width:auto;" />
+            Optional: View All (Text Box)
+          </label>
+          <button class="btn btn-secondary btn-sm" id="viewAllBtn" type="button">Open Text Box</button>
+        </div>
+      </div>
+
+      <div id="offerBlocksSection" style="margin-top:12px;">
+        <div style="font-size:0.86rem;font-weight:700;color:var(--muted);">All Offers (Blocks — click to assign)</div>
+        <div class="offer-blocks-grid" id="offerBlocksGrid">
+          <div style="font-size:0.84rem;color:var(--muted);padding:6px 0;">No offer blocks yet. Parse or load a sample to see them here.</div>
+        </div>
       </div>
 
       <details id="smartPasteDetails" open>
@@ -573,28 +713,6 @@
       </div>
     </div>
 
-    <!-- Monthly EMI Statement -->
-    <div class="card">
-      <div class="card-title">
-        <span>EMI Month-by-Month Statement</span>
-        <button class="btn btn-secondary btn-sm" id="csvBtn" type="button">Download CSV</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Month</th>
-              <th>Base EMI</th>
-              <th>Principal</th>
-              <th>Interest (Merchant Offsets)</th>
-              <th>GST on Interest</th>
-              <th>You Pay That Month</th>
-            </tr>
-          </thead>
-          <tbody id="scheduleBody"></tbody>
-        </table>
-      </div>
-    </div>
   </div>
 
     <!-- Visual Comparison & Conclusion -->
@@ -617,6 +735,29 @@
         <div class="bar-track"><div class="bar-fill-emi" id="barEmiFill" style="width:0%;"></div></div>
       </div>
       <div class="conclusion-box" id="conclusionBox" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- Monthly EMI Statement (at very end) -->
+    <div class="card">
+      <div class="card-title">
+        <span>EMI Month-by-Month Statement</span>
+        <button class="btn btn-secondary btn-sm" id="csvBtn" type="button">Download CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table class="emi-stmt-table">
+          <thead>
+            <tr>
+              <th>Mo</th>
+              <th>Base EMI</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>GST</th>
+              <th>Payable</th>
+            </tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -769,6 +910,45 @@
       return out.join("\n").trim();
     }
 
+    function assignOfferFromBlock(idx) {
+      const o = loadedOffers[idx];
+      if (!o) return;
+      if (o.group === "non_emi") {
+        $("cashOfferSelect").value = String(idx);
+        applyCashOffer(idx, true);
+      } else if (o.group === "emi") {
+        $("emiOfferSelect").value = String(idx);
+        applyEmiOffer(idx, true);
+      }
+      $("verdictBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderOfferBlocks() {
+      const grid = $("offerBlocksGrid");
+      if (!loadedOffers.length) {
+        grid.innerHTML = `<div style="font-size:0.84rem;color:var(--muted);padding:6px 0;">No offer blocks yet. Parse or load a sample to see them here.</div>`;
+        return;
+      }
+      grid.innerHTML = loadedOffers.map((o, idx) => {
+        const cls = o.group === "emi" ? "emi" : (o.group === "exchange" ? "exchange" : "non-emi");
+        const tag = o.group === "emi" ? (o.tenure ? `EMI · ${o.tenure}m` : "EMI") : (o.group === "exchange" ? "Exchange" : "Non-EMI");
+        const actionBtn = o.group === "exchange"
+          ? `<span style="font-size:0.74rem;color:var(--muted);">Applies to both bills</span>`
+          : `<button class="btn btn-secondary btn-sm" type="button" onclick="assignOfferFromBlock(${idx})">Use in ${o.group === "emi" ? "EMI Bill" : "Cash Bill"}</button>`;
+        return `
+          <div class="offer-block ${cls}">
+            <div class="offer-block-top">
+              <span>${o.bank}</span>
+              <span class="offer-block-tag">${tag}</span>
+            </div>
+            <div class="offer-block-benefit">${formatBenefit(o)}</div>
+            <div class="offer-block-desc">${o.title}</div>
+            <div class="offer-block-actions">${actionBtn}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function populateDropdowns() {
       const nonEmi = loadedOffers.map((o, idx) => ({ o, idx })).filter(x => x.o.group === "non_emi");
       const emi = loadedOffers.map((o, idx) => ({ o, idx })).filter(x => x.o.group === "emi");
@@ -787,6 +967,7 @@
         emi.map(({ o, idx }) => `<option value="${idx}">${o.bank} — ${formatBenefit(o)}${o.tenure ? ` · ${o.tenure}m` : ""}</option>`).join("");
 
       $("allOffersText").textContent = buildAllOffersText();
+      renderOfferBlocks();
 
       if (nonEmi.length) {
         $("cashOfferSelect").value = String(nonEmi[0].idx);
@@ -922,12 +1103,12 @@
       // Monthly table
       $("scheduleBody").innerHTML = schedule.map(row => `
         <tr>
-          <td>Month ${row.month}</td>
-          <td>${fmt2(row.monthlyEmiBase)}</td>
-          <td>${fmt2(row.prinPart)}</td>
-          <td>${fmt2(row.interest)}</td>
-          <td style="color:var(--fee-color);font-weight:600;">${fmt2(row.gstInt)}</td>
-          <td style="font-weight:700;">${fmt2(row.payThisMonth)}</td>
+          <td>M${row.month}</td>
+          <td>${fmt(row.monthlyEmiBase)}</td>
+          <td>${fmt(row.prinPart)}</td>
+          <td>${fmt(row.interest)}</td>
+          <td style="color:var(--fee-color);font-weight:600;">${fmt(row.gstInt)}</td>
+          <td style="font-weight:700;">${fmt(row.payThisMonth)}</td>
         </tr>
       `).join("");
 
@@ -938,18 +1119,46 @@
       $("barEmiFill").style.width = `${(emiTotal / maxBill) * 100}%`;
 
       const extraFeesAndGst = totalGstInt + upfrontFees;
-      const winnerLine = diff > 0.5
-        ? `<strong>Conclusion:</strong> Choose <strong>EMI Option</strong> to save <strong>${fmt(diff)}</strong> over Cash Now.`
+      const winnerChip = diff > 0.5
+        ? `<span class="amt-chip emi">EMI Option wins</span> · Save <span class="amt-chip save">${fmt(diff)}</span>`
         : (diff < -0.5
-            ? `<strong>Conclusion:</strong> Choose <strong>Cash Now</strong> to save <strong>${fmt(Math.abs(diff))}</strong> over the EMI bill.`
-            : `<strong>Conclusion:</strong> Both options cost <strong>${fmt(cashTotal)}</strong>; pick based on cash-flow preference.`);
+            ? `<span class="amt-chip cash">Cash Now wins</span> · Save <span class="amt-chip save">${fmt(Math.abs(diff))}</span>`
+            : `<span class="amt-chip save">Tie</span> · Both cost <span class="amt-chip cash">${fmt(cashTotal)}</span>`);
+
+      const totalSpan = Math.max(base + extraFeesAndGst, 1);
+      const prodPct = Math.min(100, (afterEmiDisc / totalSpan) * 100);
+      const feePct = Math.min(100 - prodPct, (extraFeesAndGst / totalSpan) * 100);
 
       $("conclusionBox").innerHTML = `
-        <div>${winnerLine}</div>
-        <ul>
-          <li>Cash Now total: <strong>${fmt(cashTotal)}</strong> (Non-EMI discount: ${fmt(cashDisc)}).</li>
-          <li>EMI total: <strong>${fmt(emiTotal)}</strong> (Actual payable EMI: <strong>${fmt(month1Payable)}</strong> in Month 1${tenure > 1 ? `, <strong>${fmt(laterPayable)}/mo</strong> thereafter` : ""}; GST + fees = <strong>${fmt(extraFeesAndGst)}</strong>).</li>
-        </ul>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <strong>Bottom-Line Conclusion</strong>
+          <div>${winnerChip}</div>
+        </div>
+        <div class="conclusion-kpis">
+          <div class="kpi-tile">
+            <div class="kpi-label">Cash Now Bill</div>
+            <div class="kpi-val" style="color:var(--cash-color);">${fmt(cashTotal)}</div>
+            <div style="font-size:0.78rem;color:var(--save-color);font-weight:700;">Discount: −${fmt(cashDisc)}</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">EMI Total Bill</div>
+            <div class="kpi-val" style="color:var(--emi-color);">${fmt(emiTotal)}</div>
+            <div style="font-size:0.78rem;color:var(--fee-color);font-weight:700;">GST + Fees: +${fmt(extraFeesAndGst)}</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">Actual Payable EMI</div>
+            <div class="kpi-val">${fmt(month1Payable)} <span style="font-size:0.76rem;color:var(--muted);font-weight:600;">(M1)</span></div>
+            <div style="font-size:0.78rem;color:var(--muted);">${tenure > 1 ? `Then <strong>${fmt(laterPayable)}/mo</strong>` : "Single month"}</div>
+          </div>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <span>EMI Composition: <strong style="color:var(--accent);">Net Price ${fmt(afterEmiDisc)}</strong> + <strong style="color:var(--fee-color);">GST &amp; Fees ${fmt(extraFeesAndGst)}</strong></span>
+          <span>Merchant Interest Offset: <strong style="color:var(--save-color);">−${fmt(merchantOffset)}</strong></span>
+        </div>
+        <div class="stack-bar" title="EMI Bill composition">
+          <div class="stack-prod" style="width:${prodPct}%;"></div>
+          <div class="stack-fee" style="width:${feePct}%;"></div>
+        </div>
       `;
     }
 
@@ -1066,10 +1275,15 @@
     // View All Modal
     const openModal = () => {
       $("allOffersText").textContent = buildAllOffersText();
+      renderOfferBlocks();
       $("viewAllModal").classList.add("show");
     };
     const closeModal = () => $("viewAllModal").classList.remove("show");
     $("viewAllBtn").addEventListener("click", openModal);
+    $("viewAllToggle").addEventListener("change", e => {
+      if (e.target.checked) openModal();
+      else closeModal();
+    });
     $("closeModalBtn").addEventListener("click", closeModal);
     $("doneModalBtn").addEventListener("click", closeModal);
     $("viewAllModal").addEventListener("click", e => {
